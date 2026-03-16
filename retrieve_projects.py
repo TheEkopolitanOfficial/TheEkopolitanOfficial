@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """
-Retrieve Claude.ai projects using the claude.ai internal API.
+Retrieve specific Claude.ai projects using the claude.ai internal API.
+
+Fetches the following projects (case-insensitive match):
+    - Cadence
+    - Seer
+    - Kakanfo
+    - Medicash API
 
 Usage:
     Set your session key as an environment variable:
@@ -24,6 +30,9 @@ import requests
 
 
 CLAUDE_API_BASE = "https://claude.ai/api"
+
+# Projects to fetch (matched case-insensitively against project names)
+TARGET_PROJECTS = {"cadence", "seer", "kakanfo", "medicash api"}
 
 
 def get_session_key() -> str:
@@ -76,13 +85,28 @@ def retrieve_projects(session_key: str, org_id: str) -> list:
     return response.json()
 
 
+def filter_target_projects(projects: list) -> tuple[list, list]:
+    """Split projects into matched targets and unmatched."""
+    matched, missing_names = [], list(TARGET_PROJECTS)
+    found_names = set()
+
+    for project in projects:
+        name = project.get("name", "")
+        if name.lower() in TARGET_PROJECTS:
+            matched.append(project)
+            found_names.add(name.lower())
+
+    not_found = sorted(TARGET_PROJECTS - found_names)
+    return matched, not_found
+
+
 def display_projects(projects: list) -> None:
     """Print projects in a readable format."""
     if not projects:
-        print("No projects found.")
+        print("No matching projects found.")
         return
 
-    print(f"Found {len(projects)} project(s):\n")
+    print(f"Found {len(projects)} matching project(s):\n")
     print("-" * 60)
 
     for i, project in enumerate(projects, 1):
@@ -106,16 +130,22 @@ def main():
     session_key = get_session_key()
 
     try:
-        print("Retrieving Claude.ai projects...\n")
+        print(f"Looking for projects: {', '.join(sorted(TARGET_PROJECTS))}\n")
         org_id = get_organization_id(session_key)
-        projects = retrieve_projects(session_key, org_id)
-        display_projects(projects)
+        all_projects = retrieve_projects(session_key, org_id)
 
-        # Optionally save to JSON
+        matched, not_found = filter_target_projects(all_projects)
+        display_projects(matched)
+
+        if not_found:
+            print(f"Warning: {len(not_found)} project(s) not found: {', '.join(not_found)}")
+            print("Check the name spelling or ensure the project exists in your account.\n")
+
+        # Save matched projects to JSON
         output_file = "projects.json"
         with open(output_file, "w") as f:
-            json.dump(projects, f, indent=2)
-        print(f"Full project data saved to {output_file}")
+            json.dump(matched, f, indent=2)
+        print(f"Project data saved to {output_file}")
 
     except requests.HTTPError as e:
         print(f"HTTP error: {e.response.status_code} - {e.response.text}")
