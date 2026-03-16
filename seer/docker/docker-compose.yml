@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  # ─── SEER API ──────────────────────────────────────────────────────────────
+  seer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: seer-api:latest
+    container_name: seer-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      SEER_ENV: development
+      SEER_DATABASE_URL: postgresql+asyncpg://seer:seer_dev_pass@postgres:5432/seer
+      SEER_REDIS_URL: redis://redis:6379/0
+      SEER_SECRET_KEY: dev_secret_key_change_in_production_min_64_chars_required_here_000
+      SEER_WEBHOOK_SIGNING_SECRET: dev_webhook_secret_change_in_production_32chars
+      SEER_CORS_ORIGINS: "http://localhost:3000,http://localhost:8080"
+      SEER_LOG_LEVEL: DEBUG
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - seer-net
+    volumes:
+      - ../api:/app/api:ro  # Hot reload in development
+
+  # ─── PostgreSQL (TimescaleDB for time-series observation data) ─────────────
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: seer-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: seer
+      POSTGRES_PASSWORD: seer_dev_pass
+      POSTGRES_DB: seer
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seer -d seer"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - seer-net
+
+  # ─── Redis (rate limiting + rolling anomaly windows) ──────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: seer-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --requirepass ""
+      --save ""
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - seer-net
+
+volumes:
+  postgres_data:
+
+networks:
+  seer-net:
+    driver: bridge
