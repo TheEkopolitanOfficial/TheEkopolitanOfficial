@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCash — Appointment Confirmation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:         #0B1426;
+      --navy-mid:     #132040;
+      --navy-light:   #1E3A5F;
+      --teal:         #00C9A7;
+      --teal-dim:     #00A688;
+      --teal-glow:    rgba(0,201,167,0.15);
+      --teal-glow-sm: rgba(0,201,167,0.08);
+      --gold:         #F5A623;
+      --gold-dim:     #D4891A;
+      --purple:       #7C3AED;
+      --purple-dim:   #6D28D9;
+      --purple-glow:  rgba(124,58,237,0.15);
+      --green:        #10B981;
+      --green-glow:   rgba(16,185,129,0.18);
+      --red:          #EF4444;
+      --amber:        #F59E0B;
+      --text:         #F8FAFC;
+      --muted:        #94A3B8;
+      --card-bg:      rgba(19,32,64,0.85);
+      --border:       rgba(255,255,255,0.08);
+      --border-teal:  rgba(0,201,167,0.25);
+      --radius:       16px;
+      --radius-sm:    10px;
+      --radius-lg:    22px;
+      --shadow:       0 20px 60px rgba(0,0,0,0.4);
+      --shadow-teal:  0 0 32px rgba(0,201,167,0.18);
+      --font-body:    'Inter', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--navy);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── BG AMBIENT ── */
+    .bg-ambient {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 50% at 85% 5%, rgba(0,201,167,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 5% 90%, rgba(124,58,237,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(245,166,35,0.03) 0%, transparent 70%);
+    }
+
+    /* ── HEADER ── */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11,20,38,0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 900; color: white; font-size: 18px;
+    }
+    .logo-text { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); }
+    .logo-text span { color: var(--teal); }
+    .header-nav { display: flex; align-items: center; gap: 20px; }
+    .header-link {
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .header-link:hover { color: var(--teal); }
+    .header-badge {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 50px;
+      background: var(--teal-glow); border: 1px solid var(--border-teal);
+      font-size: 12px; font-weight: 600; color: var(--teal);
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(1.3);} }
+
+    /* ── MAIN WRAP ── */
+    .main { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── HERO ── */
+    .hero { text-align: center; margin-bottom: 36px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 50px;
+      background: var(--teal-glow); border: 1px solid var(--border-teal);
+      font-size: 12px; font-weight: 700; color: var(--teal);
+      letter-spacing: 0.5px; text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: var(--font-display); font-size: clamp(26px, 5vw, 38px);
+      font-weight: 800; letter-spacing: -0.8px; color: var(--text);
+      line-height: 1.15; margin-bottom: 12px;
+    }
+    .hero h1 span { color: var(--teal); }
+    .hero p { font-size: 15px; color: var(--muted); max-width: 540px; margin: 0 auto; }
+
+    /* ── CARD BASE ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .card:hover { border-color: rgba(255,255,255,0.13); }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .card-title {
+      font-family: var(--font-display); font-size: 17px; font-weight: 700;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .card-title .icon-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .icon-teal { background: var(--teal-glow); }
+    .icon-green { background: var(--green-glow); }
+    .icon-purple { background: var(--purple-glow); }
+    .icon-gold { background: rgba(245,166,35,0.12); }
+
+    /* ── CONFIRM CARD ── */
+    .confirm-card {
+      border-color: var(--border-teal);
+      box-shadow: var(--shadow-teal), 0 0 0 1px rgba(0,201,167,0.08) inset;
+    }
+    .confirm-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+      margin-bottom: 22px;
+    }
+    .confirm-field { display: flex; flex-direction: column; gap: 4px; }
+    .confirm-field.full { grid-column: 1 / -1; }
+    .field-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .field-value { font-size: 15px; font-weight: 600; color: var(--text); }
+    .field-value.mono { font-family: 'Courier New', monospace; letter-spacing: 2px; font-size: 14px; color: var(--teal); }
+
+    .auth-status-wrap {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 50px;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.3);
+      box-shadow: 0 0 16px rgba(16,185,129,0.15);
+    }
+    .auth-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .auth-status-text { font-size: 13px; font-weight: 700; color: var(--green); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+    .cost-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-radius: 12px;
+      background: rgba(0,201,167,0.06); border: 1px solid rgba(0,201,167,0.12);
+    }
+    .cost-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .cost-amount { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--teal); }
+    .cost-covered { font-size: 12px; color: var(--teal); margin-top: 2px; }
+    .card-charged {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--muted); margin-top: 8px;
+    }
+    .card-chip { font-size: 15px; }
+
+    /* ── SEER PANEL ── */
+    .seer-card { border-color: rgba(124,58,237,0.25); box-shadow: 0 0 28px rgba(124,58,237,0.1); }
+    .seer-header-row {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .seer-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--teal));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 900; color: white; font-size: 16px;
+      flex-shrink: 0;
+    }
+    .seer-title-block { flex: 1; }
+    .seer-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    .seer-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .seer-check-badge {
+      padding: 5px 12px; border-radius: 50px;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+      font-size: 12px; font-weight: 700; color: var(--green);
+    }
+
+    .checks-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;
+    }
+    .check-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 9px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .check-pass { color: var(--green); font-size: 13px; flex-shrink: 0; }
+
+    .seer-scores {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+    }
+    .score-block {
+      padding: 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      text-align: center;
+    }
+    .score-val { font-family: var(--font-display); font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .score-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 600; }
+    .score-good { color: var(--green); }
+    .score-warn { color: var(--amber); }
+    .score-purple { color: var(--purple); }
+
+    .prescription-box {
+      padding: 14px 16px; border-radius: 10px;
+      background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.2);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .rx-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .rx-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--purple); margin-bottom: 3px; }
+    .rx-text { font-size: 13px; color: var(--text); }
+
+    /* ── ACTIONS ── */
+    .actions-card {}
+    .actions-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px; border-radius: 50px;
+      font-family: var(--font-body); font-weight: 600; font-size: 14px;
+      cursor: pointer; border: none; transition: all 0.25s ease;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--teal); color: var(--navy); }
+    .btn-primary:hover { background: var(--teal-dim); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,201,167,0.3); }
+    .btn-secondary {
+      background: transparent; color: var(--text);
+      border: 1.5px solid var(--border); backdrop-filter: blur(8px);
+    }
+    .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-danger {
+      background: transparent; color: var(--red);
+      border: 1.5px solid rgba(239,68,68,0.3);
+    }
+    .btn-danger:hover { background: rgba(239,68,68,0.08); border-color: var(--red); transform: translateY(-1px); }
+
+    /* ── REMINDERS ── */
+    .reminders-list { display: flex; flex-direction: column; gap: 12px; }
+    .reminder-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px; border-radius: 11px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+    .reminder-item:hover { border-color: rgba(255,255,255,0.13); }
+    .reminder-left { display: flex; align-items: center; gap: 12px; }
+    .reminder-icon { font-size: 20px; width: 36px; text-align: center; }
+    .reminder-name { font-size: 14px; font-weight: 600; }
+    .reminder-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    /* Toggle */
+    .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0; border-radius: 50px;
+      background: rgba(255,255,255,0.1); cursor: pointer; transition: background 0.3s;
+    }
+    .toggle-track::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--muted); transition: all 0.3s;
+    }
+    .toggle input:checked ~ .toggle-track { background: var(--teal); }
+    .toggle input:checked ~ .toggle-track::after { transform: translateX(20px); background: var(--navy); }
+
+    /* ── BRING LIST ── */
+    .bring-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .bring-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 11px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .bring-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+    .bring-text { flex: 1; }
+    .bring-title { font-weight: 600; }
+    .bring-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── FOOTER ── */
+    .footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 24px;
+      max-width: 820px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-brand { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--muted); }
+    .footer-brand span { color: var(--teal); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-link { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .footer-link:hover { color: var(--teal); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(11,20,38,0.85); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--navy-mid); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 32px;
+      max-width: 440px; width: 100%;
+      box-shadow: var(--shadow); animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .modal-desc { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; position: absolute; top: 20px; right: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 6px; }
+    .form-input, .form-select {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font-body); font-size: 14px;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--teal); }
+    .form-select option { background: var(--navy-mid); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 300;
+      padding: 14px 20px; border-radius: 12px;
+      background: var(--navy-mid); border: 1px solid var(--border-teal);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; color: var(--teal);
+      transform: translateX(120%); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(0); }
+
+    @media (max-width: 640px) {
+      .confirm-grid { grid-template-columns: 1fr; }
+      .checks-grid { grid-template-columns: 1fr; }
+      .seer-scores { grid-template-columns: 1fr 1fr; }
+      .actions-row { flex-direction: column; }
+      .footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-ambient"></div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-inner">
+    <a href="medicash.html" class="logo-wrap">
+      <div class="logo-mark">M</div>
+      <span class="logo-text">Medi<span>Cash</span></span>
+    </a>
+    <nav class="header-nav">
+      <a href="medicash.html" class="header-link">Home</a>
+      <a href="medicash-dashboard.html" class="header-link">Dashboard</a>
+      <div class="header-badge">
+        <span class="status-dot"></span>
+        Portal Active
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span>📋</span>
+      Appointment Portal
+    </div>
+    <h1>Confirm Your Health Appointment<br />&amp; <span>Pre-Authorisation</span></h1>
+    <p>Your SEER AI pre-authorisation has been processed. Please review the details below and confirm your attendance.</p>
+  </section>
+
+  <!-- ── CONFIRMATION CARD ── -->
+  <div class="card confirm-card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon-badge icon-teal">📅</div>
+        Appointment Details
+      </div>
+      <div class="auth-status-wrap">
+        <div class="auth-status-dot"></div>
+        <span class="auth-status-text">✅ SEER Approved</span>
+      </div>
+    </div>
+
+    <div class="confirm-grid">
+      <div class="confirm-field">
+        <span class="field-label">Patient Name</span>
+        <span class="field-value">Adewale Okonkwo</span>
+      </div>
+      <div class="confirm-field">
+        <span class="field-label">Procedure</span>
+        <span class="field-value">General Consultation</span>
+      </div>
+      <div class="confirm-field">
+        <span class="field-label">Healthcare Provider</span>
+        <span class="field-value">Dr. Adeola Fashola</span>
+      </div>
+      <div class="confirm-field">
+        <span class="field-label">Facility</span>
+        <span class="field-value">General Hospital Lagos</span>
+      </div>
+      <div class="confirm-field full">
+        <span class="field-label">Appointment Date &amp; Time</span>
+        <span class="field-value">March 20, 2026 · 10:30am WAT</span>
+      </div>
+      <div class="confirm-field">
+        <span class="field-label">Pre-Auth Status</span>
+        <span class="field-value" style="color: var(--green);">✅ SEER Approved</span>
+      </div>
+      <div class="confirm-field">
+        <span class="field-label">Pre-Auth Code</span>
+        <span class="field-value mono">MC-2026-PAC-00481</span>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="cost-row">
+      <div>
+        <div class="cost-label">Estimated Cost</div>
+        <div class="cost-amount">₦48,500</div>
+        <div class="cost-covered">✓ Fully covered by MediCash Premium Plan</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="field-label" style="margin-bottom:8px;">Card to be Charged</div>
+        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;">
+          <span style="font-size:20px;">💳</span>
+          <span style="font-family:'Courier New',monospace;font-size:15px;color:var(--muted);">•••• •••• •••• 9182</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">MediCash Virtual Card</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SEER AI PANEL ── -->
+  <div class="card seer-card">
+    <div class="seer-header-row">
+      <div class="seer-logo">S</div>
+      <div class="seer-title-block">
+        <div class="seer-title">SEER AI Pre-Authorisation Report</div>
+        <div class="seer-sub">Claim evaluated automatically · Ref: MC-2026-PAC-00481</div>
+      </div>
+      <div class="seer-check-badge">12/12 ✓</div>
+    </div>
+
+    <div class="checks-grid">
+      <div class="check-item"><span class="check-pass">✓</span> Member eligibility verified</div>
+      <div class="check-item"><span class="check-pass">✓</span> Plan coverage confirmed</div>
+      <div class="check-item"><span class="check-pass">✓</span> Provider network validated</div>
+      <div class="check-item"><span class="check-pass">✓</span> Procedure code authorised</div>
+      <div class="check-item"><span class="check-pass">✓</span> Duplicate claim check passed</div>
+      <div class="check-item"><span class="check-pass">✓</span> Annual limit within range</div>
+      <div class="check-item"><span class="check-pass">✓</span> Referral documentation OK</div>
+      <div class="check-item"><span class="check-pass">✓</span> Fraud pattern check clean</div>
+      <div class="check-item"><span class="check-pass">✓</span> Patient identity confirmed</div>
+      <div class="check-item"><span class="check-pass">✓</span> Pricing benchmarks aligned</div>
+      <div class="check-item"><span class="check-pass">✓</span> Regulatory compliance met</div>
+      <div class="check-item"><span class="check-pass">✓</span> Real-time funds available</div>
+    </div>
+
+    <div class="seer-scores">
+      <div class="score-block">
+        <div class="score-val score-good">97<span style="font-size:14px;">/100</span></div>
+        <div class="score-lbl">Quality Score</div>
+      </div>
+      <div class="score-block">
+        <div class="score-val score-warn">0.2<span style="font-size:14px;">%</span></div>
+        <div class="score-lbl">Fraud Risk</div>
+      </div>
+      <div class="score-block">
+        <div class="score-val score-purple">1.4<span style="font-size:14px;">s</span></div>
+        <div class="score-lbl">Eval Time</div>
+      </div>
+    </div>
+
+    <div class="prescription-box">
+      <span class="rx-icon">💊</span>
+      <div>
+        <div class="rx-label">Prescription Note</div>
+        <div class="rx-text">Take medication on an empty stomach. Avoid dairy products 2 hours before and after administration.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ACTIONS ── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon-badge icon-teal">⚡</div>
+        Appointment Actions
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Please confirm your attendance at least 2 hours before your scheduled appointment.</p>
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="handleConfirm()">
+        <span>✅</span> Confirm Attendance
+      </button>
+      <button class="btn btn-secondary" onclick="openModal('reschedule-modal')">
+        <span>🗓️</span> Reschedule
+      </button>
+      <button class="btn btn-danger" onclick="openModal('cancel-modal')">
+        <span>✕</span> Cancel Appointment
+      </button>
+    </div>
+  </div>
+
+  <!-- ── REMINDERS ── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon-badge icon-gold">🔔</div>
+        Reminder Preferences
+      </div>
+    </div>
+    <div class="reminders-list">
+      <div class="reminder-item">
+        <div class="reminder-left">
+          <span class="reminder-icon">📱</span>
+          <div>
+            <div class="reminder-name">SMS Reminder</div>
+            <div class="reminder-desc">Receive a text message 24hrs and 1hr before appointment</div>
+          </div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" checked onchange="onToggle(this,'SMS')" />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+      <div class="reminder-item">
+        <div class="reminder-left">
+          <span class="reminder-icon">💬</span>
+          <div>
+            <div class="reminder-name">WhatsApp Reminder</div>
+            <div class="reminder-desc">Get a WhatsApp message with appointment details</div>
+          </div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" checked onchange="onToggle(this,'WhatsApp')" />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+      <div class="reminder-item">
+        <div class="reminder-left">
+          <span class="reminder-icon">📧</span>
+          <div>
+            <div class="reminder-name">Email Reminder</div>
+            <div class="reminder-desc">Receive a confirmation email with all appointment details</div>
+          </div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" onchange="onToggle(this,'Email')" />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WHAT TO BRING ── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon-badge icon-purple">🎒</div>
+        What to Bring
+      </div>
+    </div>
+    <ul class="bring-list">
+      <li class="bring-item">
+        <span class="bring-icon">🪪</span>
+        <div class="bring-text">
+          <div class="bring-title">Government-Issued ID</div>
+          <div class="bring-sub">National ID Card, Passport, or Driver's Licence</div>
+        </div>
+        <span style="color:var(--green);font-size:18px;">✓</span>
+      </li>
+      <li class="bring-item">
+        <span class="bring-icon">💳</span>
+        <div class="bring-text">
+          <div class="bring-title">MediCash Member Card</div>
+          <div class="bring-sub">Virtual card (show on phone) or physical card — both accepted</div>
+        </div>
+        <span style="color:var(--green);font-size:18px;">✓</span>
+      </li>
+      <li class="bring-item">
+        <span class="bring-icon">📄</span>
+        <div class="bring-text">
+          <div class="bring-title">Referral Letter</div>
+          <div class="bring-sub">If referred by another doctor — physical or digital copy</div>
+        </div>
+        <span style="color:var(--amber);font-size:16px;">⚠</span>
+      </li>
+      <li class="bring-item">
+        <span class="bring-icon">📋</span>
+        <div class="bring-text">
+          <div class="bring-title">Pre-Auth Code</div>
+          <div class="bring-sub">Show code MC-2026-PAC-00481 at reception — saves time</div>
+        </div>
+        <span style="color:var(--green);font-size:18px;">✓</span>
+      </li>
+    </ul>
+  </div>
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <div class="footer-brand">Medi<span>Cash</span> · Patient Portal</div>
+  <div class="footer-links">
+    <a href="medicash-dashboard.html" class="footer-link">Dashboard</a>
+    <a href="medicash.html" class="footer-link">Home</a>
+    <a href="#" class="footer-link">Support</a>
+    <a href="#" class="footer-link">Privacy</a>
+  </div>
+</footer>
+
+<!-- ── RESCHEDULE MODAL ── -->
+<div class="modal-overlay" id="reschedule-modal" onclick="closeModalOutside(event,'reschedule-modal')">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeModal('reschedule-modal')">✕</button>
+    <div class="modal-title">Reschedule Appointment</div>
+    <div class="modal-desc">Select a new date and time for your appointment with Dr. Adeola Fashola. Your pre-auth code remains valid.</div>
+    <div class="form-group">
+      <label class="form-label">Preferred Date</label>
+      <input type="date" class="form-input" min="2026-03-21" value="2026-03-25" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Preferred Time</label>
+      <select class="form-select">
+        <option>09:00am</option>
+        <option>10:00am</option>
+        <option>11:00am</option>
+        <option>02:00pm</option>
+        <option>03:00pm</option>
+        <option>04:00pm</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reason for Rescheduling</label>
+      <input type="text" class="form-input" placeholder="e.g. Work conflict" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('reschedule-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="handleReschedule()">Confirm Reschedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CANCEL MODAL ── -->
+<div class="modal-overlay" id="cancel-modal" onclick="closeModalOutside(event,'cancel-modal')">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeModal('cancel-modal')">✕</button>
+    <div class="modal-title" style="color:var(--red);">Cancel Appointment</div>
+    <div class="modal-desc">Are you sure you want to cancel your appointment on <strong style="color:var(--text);">March 20, 2026 at 10:30am</strong>? This action will notify your provider and void the current pre-authorisation.</div>
+    <div class="form-group">
+      <label class="form-label">Reason for Cancellation</label>
+      <select class="form-select">
+        <option>Personal emergency</option>
+        <option>Feeling better</option>
+        <option>Scheduling conflict</option>
+        <option>Chose a different provider</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('cancel-modal')">Keep Appointment</button>
+      <button class="btn btn-danger" style="border-radius:50px;padding:13px 24px;" onclick="handleCancel()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Action completed</span>
+</div>
+
+<script>
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeModalOutside(e, id) {
+    if (e.target.id === id) closeModal(id);
+  }
+
+  function showToast(icon, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3800);
+  }
+
+  function handleConfirm() {
+    showToast('✅', 'Attendance confirmed! See you on March 20, 2026.');
+    document.querySelectorAll('.actions-row .btn-primary')[0].textContent = '✓ Attendance Confirmed';
+    document.querySelectorAll('.actions-row .btn-primary')[0].style.background = 'var(--green)';
+  }
+  function handleReschedule() {
+    closeModal('reschedule-modal');
+    showToast('🗓️', 'Appointment rescheduled. New confirmation sent.');
+  }
+  function handleCancel() {
+    closeModal('cancel-modal');
+    showToast('🗑️', 'Appointment cancelled. Your pre-auth has been voided.');
+  }
+  function onToggle(el, channel) {
+    showToast('🔔', `${channel} reminders ${el.checked ? 'enabled' : 'disabled'}.`);
+  }
+</script>
+</body>
+</html>
