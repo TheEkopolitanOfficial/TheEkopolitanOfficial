@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediCash — Get it on Google Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0B1426; --card: rgba(19,32,64,0.85); --border: rgba(255,255,255,0.08);
+    --teal: #00C9A7; --purple: #7C3AED; --gold: #F5A623;
+    --gplay-green: #01875f; --gplay-blue: #4285f4; --gplay-red: #ea4335; --gplay-yellow: #fbbc04;
+    --text: #E8EDF5; --muted: rgba(232,237,245,0.55);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+  h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(11,20,38,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .nav-logo-icon { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--teal), var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+  .nav-logo-text { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem; color: var(--text); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* HERO */
+  .hero {
+    min-height: 92vh; display: flex; align-items: center;
+    padding: 4rem 2rem; max-width: 1200px; margin: 0 auto;
+    background: radial-gradient(ellipse 60% 60% at 65% 50%, rgba(1,135,95,0.07) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 25% 40%, rgba(66,133,244,0.06) 0%, transparent 60%);
+  }
+  .hero-content { flex: 1; max-width: 520px; }
+  .hero-phone { flex: 1; display: flex; justify-content: center; align-items: center; }
+  @media(max-width:768px){ .hero{flex-direction:column-reverse;gap:3rem;padding:3rem 1.5rem;min-height:auto} }
+
+  .app-store-meta { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .app-icon { width: 72px; height: 72px; border-radius: 18px; background: linear-gradient(135deg, var(--teal), var(--purple)); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.6rem; color: #fff; box-shadow: 0 8px 32px rgba(0,201,167,0.35); }
+  .app-meta-text .app-name { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; }
+  .app-meta-text .app-dev { color: var(--muted); font-size: 0.85rem; }
+  .app-meta-text .app-cat { font-size: 0.78rem; color: var(--gplay-green); margin-top: 2px; }
+
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 700; line-height: 1.12; margin-bottom: 1.2rem; }
+  .hero h1 span { background: linear-gradient(90deg, var(--teal), var(--gplay-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { color: var(--muted); font-size: 1.05rem; line-height: 1.65; margin-bottom: 2rem; }
+
+  .rating-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .stars { font-size: 1.1rem; letter-spacing: 2px; }
+  .rating-num { font-weight: 700; font-size: 1.1rem; }
+  .rating-count { color: var(--muted); font-size: 0.85rem; }
+  .rating-divider { width: 1px; height: 20px; background: var(--border); }
+
+  /* GOOGLE PLAY BADGE */
+  .gplay-btn {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    background: #000; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; padding: 0.7rem 1.5rem; text-decoration: none;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .gplay-btn:hover { background: #111; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .gplay-icon { width: 24px; height: 24px; position: relative; }
+  .gplay-icon svg { width: 100%; height: 100%; }
+  .gplay-btn-text { display: flex; flex-direction: column; }
+  .gplay-btn-text small { font-size: 0.7rem; color: rgba(255,255,255,0.7); }
+  .gplay-btn-text strong { font-size: 1rem; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+
+  /* CSS ANDROID PHONE MOCKUP */
+  .android-phone {
+    width: 240px; height: 490px; border-radius: 32px;
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid rgba(255,255,255,0.1);
+    position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+    flex-shrink: 0;
+  }
+  /* Android: front camera top center (punch-hole) */
+  .android-phone::before {
+    content: ''; position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: 12px; height: 12px; background: #0a0a15; border-radius: 50%; z-index: 2;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.06);
+  }
+  /* Volume buttons on left side */
+  .android-phone::after {
+    content: ''; position: absolute; left: -3px; top: 100px; width: 3px; height: 60px;
+    background: rgba(255,255,255,0.1); border-radius: 2px 0 0 2px;
+    box-shadow: 0 75px 0 rgba(255,255,255,0.08);
+  }
+  .android-screen { position: absolute; inset: 6px; border-radius: 26px; overflow: hidden; background: var(--bg); }
+  .android-screen-inner { padding: 32px 12px 10px; height: 100%; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+  .phone-header { font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--teal); }
+  .phone-balance-card { background: linear-gradient(135deg, #0f2460, #01875f); border-radius: 14px; padding: 12px; }
+  .phone-balance-card .label { font-size: 0.55rem; color: rgba(255,255,255,0.7); margin-bottom: 2px; }
+  .phone-balance-card .amount { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: #fff; }
+  .phone-row { display: flex; gap: 6px; }
+  .phone-stat { flex: 1; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; text-align: center; }
+  .phone-stat .s-val { font-size: 0.7rem; font-weight: 700; color: var(--teal); }
+  .phone-stat .s-lbl { font-size: 0.5rem; color: var(--muted); }
+  .phone-claim-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 8px; }
+  .phone-claim-item .item-name { font-size: 0.6rem; font-weight: 600; }
+  .phone-claim-item .item-status { font-size: 0.55rem; color: #4ade80; }
+  .phone-claim-item .item-amt { font-size: 0.6rem; color: var(--teal); }
+  /* Android bottom nav bar */
+  .android-nav { display: flex; justify-content: center; align-items: center; gap: 20px; padding: 8px 0 4px; border-top: 1px solid var(--border); margin-top: auto; }
+  .nav-pill { width: 24px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.3); }
+  .android-pill { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.4); }
+
+  /* SECTION */
+  .section { max-width: 1200px; margin: 0 auto; padding: 5rem 2rem; }
+  .section-header { text-align: center; margin-bottom: 3rem; }
+  .section-header h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.75rem; }
+  .section-header p { color: var(--muted); font-size: 1rem; }
+  .section-label { font-size: 0.8rem; font-weight: 600; color: var(--teal); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .section-divider-full { border: none; border-top: 1px solid var(--border); }
+
+  /* SCREENSHOTS */
+  .screenshots-grid { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+  .screenshot-item { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .screenshot-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+
+  .android-sm {
+    width: 155px; height: 325px; border-radius: 24px;
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid rgba(255,255,255,0.08);
+    position: relative; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .android-sm::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 9px; height: 9px; background: #0a0a15; border-radius: 50%; z-index: 2; }
+  .android-sm-screen { position: absolute; inset: 4px; border-radius: 20px; overflow: hidden; }
+  .scr-body { background: var(--bg); height: 100%; padding: 22px 9px 9px; display: flex; flex-direction: column; gap: 5px; }
+  .scr-head { font-size: 0.55rem; font-weight: 700; color: var(--teal); font-family: 'Space Grotesk', sans-serif; }
+  .scr-card { background: linear-gradient(135deg,#0f2460,#01875f); border-radius: 9px; height: 44px; }
+  .scr-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.06); }
+  .scr-bar-fill { height: 100%; border-radius: 3px; }
+  .scr-row { height: 15px; background: rgba(255,255,255,0.04); border-radius: 5px; }
+  .seer-ring-sm { width: 55px; height: 55px; border-radius: 50%; border: 3px solid var(--gplay-green); display: flex; align-items: center; justify-content: center; background: rgba(1,135,95,0.08); margin: auto; }
+  .seer-ring-sm span { font-size: 0.8rem; font-weight: 700; color: var(--gplay-green); font-family: 'Space Grotesk', sans-serif; }
+
+  /* MATERIAL DESIGN RATINGS BAR */
+  .ratings-breakdown { max-width: 500px; margin: 2rem auto 0; }
+  .rating-bar-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .rating-bar-label { font-size: 0.82rem; width: 30px; text-align: right; color: var(--muted); }
+  .rating-bar-track { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .rating-bar-fill { height: 100%; border-radius: 4px; background: var(--gplay-green); }
+  .rating-bar-count { font-size: 0.75rem; color: var(--muted); width: 50px; }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 1.5rem; }
+  .feature-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; transition: all 0.2s; }
+  .feature-card:hover { border-color: rgba(1,135,95,0.3); transform: translateY(-3px); }
+  .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .feature-card h4 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .feature-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* WHAT'S NEW */
+  .whats-new { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; max-width: 700px; margin: 0 auto; }
+  .version-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(1,135,95,0.12); border: 1px solid rgba(1,135,95,0.25); color: #34d399; border-radius: 100px; padding: 0.3rem 0.9rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.5rem; }
+  .changelog-item { display: flex; gap: 0.75rem; margin-bottom: 0.9rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }
+  .changelog-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .changelog-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+  .cl-new { background: rgba(1,135,95,0.15); }
+  .cl-fix { background: rgba(66,133,244,0.15); }
+  .cl-perf { background: rgba(251,188,4,0.15); }
+  .changelog-text h5 { font-size: 0.9rem; margin-bottom: 0.2rem; }
+  .changelog-text p { font-size: 0.8rem; color: var(--muted); }
+
+  /* REQUIREMENTS */
+  .requirements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; max-width: 700px; margin: 2rem auto 0; }
+  .req-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; text-align: center; }
+  .req-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .req-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .req-value { font-size: 0.9rem; font-weight: 600; }
+
+  /* REVIEWS */
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1.5rem; }
+  .review-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+  .review-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .reviewer-info { display: flex; align-items: center; gap: 0.75rem; }
+  .reviewer-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; font-family: 'Space Grotesk', sans-serif; }
+  .reviewer-name { font-weight: 600; font-size: 0.9rem; }
+  .reviewer-location { font-size: 0.75rem; color: var(--muted); }
+  .review-date { font-size: 0.75rem; color: var(--muted); }
+  .review-stars { font-size: 0.85rem; margin-bottom: 0.75rem; }
+  .review-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .review-text { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .review-likes { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; font-size: 0.78rem; color: var(--muted); }
+  .like-btn { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 100px; padding: 0.2rem 0.7rem; cursor: pointer; transition: all 0.2s; }
+  .like-btn:hover { border-color: rgba(1,135,95,0.4); color: #34d399; }
+
+  /* CTA */
+  .cta-section { background: linear-gradient(135deg, rgba(1,135,95,0.08), rgba(66,133,244,0.08)); border: 1px solid var(--border); border-radius: 24px; padding: 4rem 2rem; text-align: center; max-width: 700px; margin: 0 auto; }
+  .cta-section h2 { font-size: clamp(1.8rem,4vw,2.5rem); margin-bottom: 1rem; }
+  .cta-section p { color: var(--muted); margin-bottom: 2rem; }
+
+  /* GOOGLE PLAY COLORS RAINBOW */
+  .gplay-logo-text { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; }
+  .g-red { color: var(--gplay-red); }
+  .g-blue { color: var(--gplay-blue); }
+  .g-yellow { color: var(--gplay-yellow); }
+  .g-green { color: var(--gplay-green); }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; }
+  .footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--teal); }
+  .footer-copy { color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="medicash.html" class="nav-logo">
+    <div class="nav-logo-icon">M</div>
+    <span class="nav-logo-text">MediCash</span>
+  </a>
+  <div class="nav-links">
+    <a href="medicash.html">Home</a>
+    <a href="medicash-ios.html">iOS App</a>
+    <a href="medicash-pwa.html">PWA</a>
+    <a href="medicash-demo.html">Demo</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="max-width:1200px;margin:0 auto">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="app-store-meta">
+        <div class="app-icon">M</div>
+        <div class="app-meta-text">
+          <div class="app-name">MediCash</div>
+          <div class="app-dev">Ekopolitan Technologies Ltd</div>
+          <div class="app-cat">Health & Fitness · Finance</div>
+        </div>
+      </div>
+
+      <h1>Smart Healthcare.<br/><span>Powered by AI.</span></h1>
+      <p>MediCash brings SEER AI-powered health insurance claims, virtual cards, and MediPoints rewards to Android. Available now on Google Play across Nigeria and Ghana.</p>
+
+      <div class="rating-row">
+        <span class="stars">⭐⭐⭐⭐⭐</span>
+        <span class="rating-num">4.7</span>
+        <div class="rating-divider"></div>
+        <span class="rating-count">8.9K ratings</span>
+        <div class="rating-divider"></div>
+        <span style="font-size:0.85rem;color:var(--muted)">100K+ Downloads</span>
+      </div>
+
+      <a href="#" class="gplay-btn" onclick="return false;">
+        <svg class="gplay-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l232.4-232.4L47 0zm379.6 212.6l-73.1-41.9-67.1 67.1 67.1 67.1 73.8-42.3c21-11.7 21-42.5-.7-50z" fill="url(#gplay-grad)"/>
+          <path d="M325.3 277.7l60.1 60.1L104.6 499l220.7-221.3z" fill="#2196f3"/>
+          <path d="M47 0l232.4 232.4-67.1 67.1L47 0z" fill="none"/>
+          <defs>
+            <linearGradient id="gplay-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ea4335"/>
+              <stop offset="50%" stop-color="#fbbc04"/>
+              <stop offset="100%" stop-color="#34a853"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="gplay-btn-text">
+          <small>Get it on</small>
+          <strong>Google Play</strong>
+        </div>
+      </a>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:0.75rem">Free · In-App Purchases · Android 10+</div>
+    </div>
+
+    <div class="hero-phone">
+      <div class="android-phone">
+        <div class="android-screen">
+          <div class="android-screen-inner">
+            <div class="phone-header">MediCash</div>
+            <div class="phone-balance-card">
+              <div class="label">COVERAGE BALANCE</div>
+              <div class="amount">₦2,400,000</div>
+            </div>
+            <div class="phone-row">
+              <div class="phone-stat">
+                <div class="s-val">3,210</div>
+                <div class="s-lbl">MediPts</div>
+              </div>
+              <div class="phone-stat">
+                <div class="s-val">91</div>
+                <div class="s-lbl">SEER</div>
+              </div>
+              <div class="phone-stat">
+                <div class="s-val">5</div>
+                <div class="s-lbl">Claims</div>
+              </div>
+            </div>
+            <div class="phone-claim-item">
+              <div>
+                <div class="item-name">Maternity Check</div>
+                <div class="item-status">✓ Approved</div>
+              </div>
+              <div class="item-amt">₦28,000</div>
+            </div>
+            <div class="phone-claim-item">
+              <div>
+                <div class="item-name">Malaria Treatment</div>
+                <div class="item-status">✓ Approved</div>
+              </div>
+              <div class="item-amt">₦12,000</div>
+            </div>
+            <div class="phone-claim-item">
+              <div>
+                <div class="item-name">Eye Exam</div>
+                <div class="item-status" style="color:var(--gold)">⏳ Reviewing</div>
+              </div>
+              <div class="item-amt">₦7,500</div>
+            </div>
+            <div class="android-nav">
+              <div class="nav-pill"></div>
+              <div class="android-pill"></div>
+              <div class="nav-pill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENSHOTS -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">Feature Preview</div>
+    <h2>Designed for Android, powered by SEER</h2>
+    <p>Material You design meets African healthcare</p>
+  </div>
+  <div class="screenshots-grid">
+
+    <div class="screenshot-item">
+      <div class="android-sm">
+        <div class="android-sm-screen">
+          <div class="scr-body">
+            <div class="scr-head">Dashboard</div>
+            <div class="scr-card"></div>
+            <div class="scr-bar"><div class="scr-bar-fill" style="width:78%;background:var(--gplay-green)"></div></div>
+            <div class="scr-row"></div>
+            <div class="scr-row"></div>
+            <div class="scr-row"></div>
+          </div>
+        </div>
+      </div>
+      <div class="screenshot-label">Dashboard</div>
+    </div>
+
+    <div class="screenshot-item">
+      <div class="android-sm">
+        <div class="android-sm-screen">
+          <div class="scr-body">
+            <div class="scr-head">Claims</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="height:22px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);border-radius:5px;display:flex;align-items:center;padding:0 6px"><span style="font-size:0.48rem;color:#34d399">✓ Approved</span></div>
+              <div style="height:22px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);border-radius:5px;display:flex;align-items:center;padding:0 6px"><span style="font-size:0.48rem;color:#34d399">✓ Approved</span></div>
+              <div style="height:22px;background:rgba(251,188,4,0.08);border:1px solid rgba(251,188,4,0.2);border-radius:5px;display:flex;align-items:center;padding:0 6px"><span style="font-size:0.48rem;color:var(--gplay-yellow)">⏳ Reviewing</span></div>
+              <div style="height:22px;background:rgba(66,133,244,0.1);border:1px solid rgba(66,133,244,0.2);border-radius:5px;display:flex;align-items:center;padding:0 6px"><span style="font-size:0.48rem;color:var(--gplay-blue)">📤 Submitted</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screenshot-label">Claims</div>
+    </div>
+
+    <div class="screenshot-item">
+      <div class="android-sm">
+        <div class="android-sm-screen">
+          <div class="scr-body">
+            <div class="scr-head">SEER Score</div>
+            <div style="display:flex;justify-content:center;margin:10px 0">
+              <div class="seer-ring-sm"><span>91</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div class="scr-bar"><div class="scr-bar-fill" style="width:91%;background:var(--gplay-green)"></div></div>
+              <div class="scr-bar"><div class="scr-bar-fill" style="width:86%;background:var(--gplay-blue)"></div></div>
+              <div class="scr-bar"><div class="scr-bar-fill" style="width:95%;background:var(--gplay-yellow)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screenshot-label">SEER Score</div>
+    </div>
+
+    <div class="screenshot-item">
+      <div class="android-sm">
+        <div class="android-sm-screen">
+          <div class="scr-body">
+            <div class="scr-head">Rewards</div>
+            <div style="text-align:center;margin:8px 0">
+              <div style="font-size:1.1rem;font-weight:700;color:var(--gold);font-family:'Space Grotesk',sans-serif">3,210</div>
+              <div style="font-size:0.42rem;color:var(--muted)">MediPoints</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px">
+              <div style="width:28px;height:28px;border-radius:8px;background:rgba(1,135,95,0.15);display:flex;align-items:center;justify-content:center;font-size:0.75rem">📱</div>
+              <div style="width:28px;height:28px;border-radius:8px;background:rgba(66,133,244,0.15);display:flex;align-items:center;justify-content:center;font-size:0.75rem">💊</div>
+              <div style="width:28px;height:28px;border-radius:8px;background:rgba(251,188,4,0.12);display:flex;align-items:center;justify-content:center;font-size:0.75rem">🧪</div>
+              <div style="width:28px;height:28px;border-radius:8px;background:rgba(234,67,53,0.12);display:flex;align-items:center;justify-content:center;font-size:0.75rem">🩺</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screenshot-label">Rewards</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- RATINGS BREAKDOWN -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">App Ratings</div>
+    <h2>⭐ 4.7 on Google Play</h2>
+    <p>Based on 8,900+ ratings from verified users</p>
+  </div>
+  <div class="ratings-breakdown">
+    <div class="rating-bar-row">
+      <span class="rating-bar-label">5</span>
+      <div class="rating-bar-track"><div class="rating-bar-fill" style="width:72%"></div></div>
+      <span class="rating-bar-count">6,408</span>
+    </div>
+    <div class="rating-bar-row">
+      <span class="rating-bar-label">4</span>
+      <div class="rating-bar-track"><div class="rating-bar-fill" style="width:17%;background:var(--gplay-blue)"></div></div>
+      <span class="rating-bar-count">1,513</span>
+    </div>
+    <div class="rating-bar-row">
+      <span class="rating-bar-label">3</span>
+      <div class="rating-bar-track"><div class="rating-bar-fill" style="width:6%;background:var(--gplay-yellow)"></div></div>
+      <span class="rating-bar-count">534</span>
+    </div>
+    <div class="rating-bar-row">
+      <span class="rating-bar-label">2</span>
+      <div class="rating-bar-track"><div class="rating-bar-fill" style="width:3%;background:#fb923c"></div></div>
+      <span class="rating-bar-count">267</span>
+    </div>
+    <div class="rating-bar-row">
+      <span class="rating-bar-label">1</span>
+      <div class="rating-bar-track"><div class="rating-bar-fill" style="width:2%;background:var(--gplay-red)"></div></div>
+      <span class="rating-bar-count">178</span>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- KEY FEATURES -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">Key Features</div>
+    <h2>Healthcare finance, reimagined for Android</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h4>SEER AI Claims Engine</h4>
+      <p>Every claim runs through our SEER AI pipeline — fraud detection, coverage validation, OCR document reading, and quality scoring in under 10 seconds.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💳</div>
+      <h4>NFC Virtual Card</h4>
+      <p>Tap-to-pay at partner hospitals and pharmacies using your MediCash NFC virtual card. Works with Google Pay and Samsung Pay.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⭐</div>
+      <h4>MediPoints Rewards</h4>
+      <p>Earn and redeem points for staying healthy — redeemable for MTN/Airtel airtime, pharmacy vouchers, and free lab tests.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📷</div>
+      <h4>Camera-First Claims</h4>
+      <p>Point your camera at any prescription, invoice, or lab result. SEER reads, validates, and files your claim automatically.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔏</div>
+      <h4>Biometric Security</h4>
+      <p>Fingerprint and face unlock on all Android 10+ devices. Encrypted data storage with zero-knowledge architecture.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <h4>Offline-First Design</h4>
+      <p>View balances, browse your card, and queue claims offline. Everything syncs when you're back online — no data lost.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- WHAT'S NEW -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">Changelog</div>
+    <h2>What's New in v2.0.4</h2>
+    <p>Released March 5, 2026</p>
+  </div>
+  <div class="whats-new">
+    <div class="version-badge">🤖 Android v2.0.4</div>
+    <div class="changelog-item">
+      <div class="changelog-icon cl-new">✨</div>
+      <div class="changelog-text">
+        <h5>Google Pay Integration</h5>
+        <p>Your MediCash virtual card now works directly with Google Pay. Tap your Android phone at any partner hospital terminal.</p>
+      </div>
+    </div>
+    <div class="changelog-item">
+      <div class="changelog-icon cl-new">✨</div>
+      <div class="changelog-text">
+        <h5>Camera Claims (Beta)</h5>
+        <p>New camera-powered claims flow — point, snap, and submit. SEER OCR reads your documents with 97%+ accuracy.</p>
+      </div>
+    </div>
+    <div class="changelog-item">
+      <div class="changelog-icon cl-perf">⚡</div>
+      <div class="changelog-text">
+        <h5>Startup 3x Faster</h5>
+        <p>App cold start reduced from 2.8s to 0.9s on mid-range Android devices. Smooth 120fps animations on supported displays.</p>
+      </div>
+    </div>
+    <div class="changelog-item">
+      <div class="changelog-icon cl-new">✨</div>
+      <div class="changelog-text">
+        <h5>Ghanaian Cedi Support</h5>
+        <p>MediCash is now live in Ghana. Full GHS currency support, Ghanaian provider network, and local payment methods.</p>
+      </div>
+    </div>
+    <div class="changelog-item">
+      <div class="changelog-icon cl-fix">🔧</div>
+      <div class="changelog-text">
+        <h5>Bug Fixes</h5>
+        <p>Fixed notification tap not opening correct screen on Android 15, resolved dark mode flicker on Samsung One UI, fixed OTP timeout on slow networks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- REQUIREMENTS -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">Requirements</div>
+    <h2>Android Compatibility</h2>
+  </div>
+  <div class="requirements-grid">
+    <div class="req-item">
+      <div class="req-icon">🤖</div>
+      <div class="req-label">Android Version</div>
+      <div class="req-value">Android 10.0+</div>
+    </div>
+    <div class="req-item">
+      <div class="req-icon">📲</div>
+      <div class="req-label">Architecture</div>
+      <div class="req-value">ARM64 / x86_64</div>
+    </div>
+    <div class="req-item">
+      <div class="req-icon">📡</div>
+      <div class="req-label">NFC Payments</div>
+      <div class="req-value">NFC chip required</div>
+    </div>
+    <div class="req-item">
+      <div class="req-icon">💾</div>
+      <div class="req-label">Storage</div>
+      <div class="req-value">~38 MB installed</div>
+    </div>
+    <div class="req-item">
+      <div class="req-icon">🌍</div>
+      <div class="req-label">Available In</div>
+      <div class="req-value">Nigeria · Ghana · Kenya</div>
+    </div>
+    <div class="req-item">
+      <div class="req-icon">🔐</div>
+      <div class="req-label">Security</div>
+      <div class="req-value">Biometrics supported</div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- REVIEWS -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">User Reviews</div>
+    <h2>Loved across Nigeria & Ghana</h2>
+    <p>⭐⭐⭐⭐⭐ 4.7 from 8,900+ reviews on Google Play</p>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-header">
+        <div class="reviewer-info">
+          <div class="reviewer-avatar" style="background:linear-gradient(135deg,var(--gplay-green),#0f2460)">K</div>
+          <div>
+            <div class="reviewer-name">Kwame_Asante</div>
+            <div class="reviewer-location">Accra, Ghana 🇬🇭</div>
+          </div>
+        </div>
+        <div class="review-date">Feb 2026</div>
+      </div>
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <div class="review-title">Best health app I've used in Ghana</div>
+      <div class="review-text">As a Ghanaian user I was worried the app wouldn't support GHS but the new update added full cedi support! Camera claims are brilliant — just snap your hospital bill and done. Approved same day. MediCash is setting the standard for health tech in West Africa.</div>
+      <div class="review-likes"><span class="like-btn">👍 Helpful (42)</span></div>
+    </div>
+    <div class="review-card">
+      <div class="review-header">
+        <div class="reviewer-info">
+          <div class="reviewer-avatar" style="background:linear-gradient(135deg,var(--gplay-blue),var(--purple))">B</div>
+          <div>
+            <div class="reviewer-name">Babatunde_Fashola</div>
+            <div class="reviewer-location">Ibadan, Nigeria 🇳🇬</div>
+          </div>
+        </div>
+        <div class="review-date">Jan 2026</div>
+      </div>
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <div class="review-title">The SEER score feature is mind-blowing</div>
+      <div class="review-text">I didn't know what SEER was at first but after using it I can't imagine insurance without it. It tells you exactly why a claim was approved or needs more documents. No more guessing or calling customer service. My Samsung Galaxy S24 runs it perfectly.</div>
+      <div class="review-likes"><span class="like-btn">👍 Helpful (67)</span></div>
+    </div>
+    <div class="review-card">
+      <div class="review-header">
+        <div class="reviewer-info">
+          <div class="reviewer-avatar" style="background:linear-gradient(135deg,var(--gplay-yellow),var(--gplay-red))">N</div>
+          <div>
+            <div class="reviewer-name">Ngozi_Okafor</div>
+            <div class="reviewer-location">Enugu, Nigeria 🇳🇬</div>
+          </div>
+        </div>
+        <div class="review-date">Mar 2026</div>
+      </div>
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <div class="review-title">Google Pay tap-to-pay at the hospital!</div>
+      <div class="review-text">I work at a clinic and now my MediCash card works on the POS via Google Pay. My patients are amazed. The app is smooth on my Tecno Camon 30, no lag. MediPoints system keeps me coming back — already redeemed twice for pharmacy vouchers.</div>
+      <div class="review-likes"><span class="like-btn">👍 Helpful (91)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section">
+  <div class="cta-section">
+    <h2>Get MediCash on Android</h2>
+    <p>Join 100,000+ users in Nigeria and Ghana who trust MediCash to manage their healthcare finance.</p>
+    <a href="#" class="gplay-btn" onclick="return false;" style="display:inline-flex;margin:0 auto">
+      <svg style="width:24px;height:24px" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l232.4-232.4L47 0zm379.6 212.6l-73.1-41.9-67.1 67.1 67.1 67.1 73.8-42.3c21-11.7 21-42.5-.7-50z" fill="url(#g2)"/>
+        <path d="M325.3 277.7l60.1 60.1L104.6 499l220.7-221.3z" fill="#2196f3"/>
+        <defs>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ea4335"/>
+            <stop offset="50%" stop-color="#fbbc04"/>
+            <stop offset="100%" stop-color="#34a853"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="gplay-btn-text">
+        <small>Get it on</small>
+        <strong>Google Play</strong>
+      </div>
+    </a>
+    <div style="font-size:0.8rem;color:var(--muted);margin-top:1rem">Free · Android 10+ · 100K+ Downloads</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-links">
+    <a href="medicash.html">Home</a>
+    <a href="medicash-onboarding.html">Get Started</a>
+    <a href="medicash-dashboard.html">Dashboard</a>
+    <a href="medicash-ios.html">iOS App</a>
+    <a href="medicash-pwa.html">PWA</a>
+    <a href="medicash-demo.html">Live Demo</a>
+  </div>
+  <div class="footer-copy">© 2026 MediCash · Ekopolitan Technologies Ltd · Nigeria & Ghana</div>
+</footer>
+
+</body>
+</html>

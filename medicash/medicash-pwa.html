@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediCash PWA — Install & Works Offline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0B1426; --card: rgba(19,32,64,0.85); --border: rgba(255,255,255,0.08);
+    --teal: #00C9A7; --purple: #7C3AED; --gold: #F5A623;
+    --text: #E8EDF5; --muted: rgba(232,237,245,0.55);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+  h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(11,20,38,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .nav-logo-icon { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--teal), var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+  .nav-logo-text { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem; color: var(--text); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; border: none; text-decoration: none; font-family: 'Inter', sans-serif; }
+  .btn-primary { background: var(--teal); color: #0B1426; }
+  .btn-primary:hover { background: #00ddb8; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,201,167,0.35); }
+  .btn-outline { background: transparent; color: var(--teal); border: 1.5px solid var(--teal); }
+  .btn-outline:hover { background: rgba(0,201,167,0.08); }
+  .btn-lg { padding: 0.9rem 2rem; font-size: 1rem; border-radius: 12px; }
+
+  /* HERO */
+  .hero {
+    text-align: center; padding: 6rem 2rem 4rem;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,201,167,0.09) 0%, transparent 70%);
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0,201,167,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,201,167,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0,201,167,0.12); border: 1px solid rgba(0,201,167,0.3); color: var(--teal); border-radius: 100px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.5rem; }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+  .hero h1 { font-size: clamp(2.2rem, 5.5vw, 3.8rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.2rem; position: relative; }
+  .hero h1 span { background: linear-gradient(90deg, var(--teal), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { color: var(--muted); font-size: 1.15rem; max-width: 600px; margin: 0 auto 2.5rem; position: relative; }
+  .hero-cta { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; position: relative; }
+  .install-btn-wrap { position: relative; }
+  .install-badge { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; color: #0B1426; }
+
+  /* PWA FEATURES */
+  .section { max-width: 1200px; margin: 0 auto; padding: 5rem 2rem; }
+  .section-header { text-align: center; margin-bottom: 3rem; }
+  .section-header h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.75rem; }
+  .section-header p { color: var(--muted); font-size: 1rem; }
+  .section-label { font-size: 0.8rem; font-weight: 600; color: var(--teal); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .section-divider-full { border: none; border-top: 1px solid var(--border); }
+
+  .features-grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.25rem; }
+  .pwa-feature-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.5rem; text-align: center; transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .pwa-feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--teal), var(--purple)); opacity: 0; transition: opacity 0.2s; }
+  .pwa-feature-card:hover { border-color: rgba(0,201,167,0.25); transform: translateY(-4px); }
+  .pwa-feature-card:hover::before { opacity: 1; }
+  .pwa-feat-icon { font-size: 2.2rem; margin-bottom: 0.9rem; }
+  .pwa-feature-card h4 { font-size: 0.95rem; margin-bottom: 0.45rem; }
+  .pwa-feature-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+  .pwa-tag { display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(0,201,167,0.12); color: var(--teal); font-weight: 600; margin-top: 0.5rem; }
+
+  /* INSTALL GUIDES */
+  .install-guides { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 1.5rem; }
+  .install-guide-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+  .guide-header { padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border); }
+  .browser-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .guide-header h4 { font-size: 0.95rem; }
+  .guide-header p { font-size: 0.78rem; color: var(--muted); }
+  .guide-steps { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.9rem; }
+  .guide-step { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .step-text strong { color: var(--text); }
+  .step-icon { display: inline-block; font-size: 0.9rem; }
+  .guide-tip { margin: 0 1.5rem 1.25rem; padding: 0.7rem; background: rgba(0,201,167,0.06); border: 1px solid rgba(0,201,167,0.15); border-radius: 8px; font-size: 0.78rem; color: var(--muted); }
+  .guide-tip span { color: var(--teal); font-weight: 600; }
+
+  /* CSS PHONE WITH INSTALL PROMPT */
+  .demo-phone-section { display: flex; gap: 3rem; align-items: center; max-width: 900px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .demo-phone {
+    width: 220px; height: 450px; border-radius: 38px;
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid rgba(255,255,255,0.1);
+    position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.6); flex-shrink: 0;
+  }
+  .demo-phone::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 80px; height: 24px; background: #0a0a15; border-radius: 0 0 14px 14px; z-index: 2; }
+  .demo-phone-screen { position: absolute; inset: 6px; border-radius: 32px; overflow: hidden; background: var(--bg); }
+  .demo-screen-inner { height: 100%; position: relative; display: flex; flex-direction: column; }
+  .demo-screen-bg { flex: 1; background: var(--bg); padding: 36px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .demo-screen-bg .dsh { font-size: 0.7rem; font-weight: 700; color: var(--teal); font-family: 'Space Grotesk', sans-serif; }
+  .demo-screen-bg .dcrd { background: linear-gradient(135deg, #0f2460, var(--teal)); border-radius: 12px; height: 52px; }
+  .demo-screen-bg .drow { height: 14px; background: rgba(255,255,255,0.04); border-radius: 4px; }
+  .install-prompt {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(19,32,64,0.98); border-top: 1px solid var(--border);
+    border-radius: 0 0 32px 32px; padding: 1rem;
+    animation: slideUp 0.5s 0.8s both;
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .prompt-top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .prompt-app-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--teal), var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+  .prompt-title { font-size: 0.7rem; font-weight: 600; }
+  .prompt-sub { font-size: 0.58rem; color: var(--muted); }
+  .prompt-btns { display: flex; gap: 0.4rem; }
+  .prompt-btn { flex: 1; padding: 0.35rem; border-radius: 6px; font-size: 0.6rem; font-weight: 600; text-align: center; cursor: pointer; border: none; font-family: 'Inter', sans-serif; }
+  .prompt-btn-add { background: var(--teal); color: #0B1426; }
+  .prompt-btn-cancel { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+  .demo-text { max-width: 380px; }
+  .demo-text h3 { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .demo-text p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.25rem; }
+  .demo-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .demo-badge { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.78rem; font-weight: 500; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+
+  /* COMPARISON TABLE */
+  .comparison-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 16px; }
+  .comparison-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: auto; }
+  .comparison-table th, .comparison-table td { padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .comparison-table th { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.9rem; }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .comparison-table .col-pwa { background: rgba(0,201,167,0.04); }
+  .comparison-table .col-native { }
+  .comparison-table .col-web { }
+  .col-head-pwa { background: rgba(0,201,167,0.08); color: var(--teal); }
+  .col-head-native { color: var(--purple); }
+  .col-head-web { color: var(--muted); }
+  .tick-yes { color: #4ade80; font-weight: 700; }
+  .tick-no { color: #f87171; }
+  .tick-partial { color: var(--gold); }
+  .row-label { color: var(--muted); }
+
+  /* SERVICE WORKER */
+  .sw-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1.25rem; }
+  .sw-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start; }
+  .sw-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .sw-icon-teal { background: rgba(0,201,167,0.12); }
+  .sw-icon-purple { background: rgba(124,58,237,0.12); }
+  .sw-icon-gold { background: rgba(245,166,35,0.12); }
+  .sw-text h5 { font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .sw-text p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  /* INSTALL CTA */
+  .cta-section { background: linear-gradient(135deg, rgba(0,201,167,0.08), rgba(124,58,237,0.08)); border: 1px solid rgba(0,201,167,0.15); border-radius: 24px; padding: 4rem 2rem; text-align: center; max-width: 700px; margin: 0 auto; position: relative; overflow: hidden; }
+  .cta-section::before { content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(0,201,167,0.06); }
+  .cta-section h2 { font-size: clamp(1.8rem,4vw,2.5rem); margin-bottom: 1rem; position: relative; }
+  .cta-section p { color: var(--muted); margin-bottom: 2rem; position: relative; }
+  .install-instructions { display: none; margin-top: 1.5rem; padding: 1.25rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; text-align: left; }
+  .install-instructions.show { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .install-instructions h4 { font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--teal); }
+  .install-instructions ol { padding-left: 1.2rem; }
+  .install-instructions li { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; line-height: 1.5; }
+  .install-instructions li strong { color: var(--text); }
+
+  /* SIZE PILL */
+  .size-pills { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .size-pill { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 100px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); font-size: 0.82rem; }
+  .size-pill-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; }
+  .footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--teal); }
+  .footer-copy { color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="medicash.html" class="nav-logo">
+    <div class="nav-logo-icon">M</div>
+    <span class="nav-logo-text">MediCash</span>
+  </a>
+  <div class="nav-links">
+    <a href="medicash.html">Home</a>
+    <a href="medicash-ios.html">iOS</a>
+    <a href="medicash-android.html">Android</a>
+    <a href="medicash-demo.html">Demo</a>
+  </div>
+  <button class="btn btn-primary" onclick="installPWA()">Install Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="badge"><span class="badge-dot"></span>Progressive Web App · No App Store Required</div>
+  <h1>Install MediCash —<br/><span>Works Anywhere, Even Offline</span></h1>
+  <p>One tap install directly from your browser. No app store. No downloads. Full native-like experience on any device — phone, tablet, or desktop.</p>
+
+  <div class="size-pills">
+    <div class="size-pill"><div class="size-pill-dot" style="background:var(--teal)"></div>Under 2MB install</div>
+    <div class="size-pill"><div class="size-pill-dot" style="background:var(--purple)"></div>Works offline</div>
+    <div class="size-pill"><div class="size-pill-dot" style="background:var(--gold)"></div>Instant updates</div>
+    <div class="size-pill"><div class="size-pill-dot" style="background:#4ade80"></div>Cross-platform</div>
+  </div>
+
+  <div class="hero-cta">
+    <div class="install-btn-wrap">
+      <button class="btn btn-primary btn-lg" onclick="installPWA()">⬇ Install MediCash PWA</button>
+      <div class="install-badge">✓</div>
+    </div>
+    <a href="medicash-demo.html" class="btn btn-outline btn-lg">Try Demo First</a>
+  </div>
+</section>
+
+<!-- PWA FEATURES -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">PWA Features</div>
+    <h2>Everything native apps have, without the app store</h2>
+    <p>MediCash PWA delivers a full healthcare finance experience through your browser</p>
+  </div>
+  <div class="features-grid-6">
+    <div class="pwa-feature-card">
+      <div class="pwa-feat-icon">📡</div>
+      <h4>Offline Access</h4>
+      <p>View your card, check balances, and browse claims history — no internet required.</p>
+      <span class="pwa-tag">Service Worker</span>
+    </div>
+    <div class="pwa-feature-card">
+      <div class="pwa-feat-icon">🔔</div>
+      <h4>Push Notifications</h4>
+      <p>Get real-time alerts for claim approvals, SEER score updates, and MediPoints earned.</p>
+      <span class="pwa-tag">Web Push API</span>
+    </div>
+    <div class="pwa-feature-card">
+      <div class="pwa-feat-icon">📷</div>
+      <h4>Camera for Claims</h4>
+      <p>Use your device camera to snap and submit prescriptions, invoices, and lab results.</p>
+      <span class="pwa-tag">MediaDevices API</span>
+    </div>
+    <div class="pwa-feature-card">
+      <div class="pwa-feat-icon">🔐</div>
+      <h4>Biometric Auth</h4>
+      <p>Sign in with fingerprint or Face ID via WebAuthn — no password needed.</p>
+      <span class="pwa-tag">WebAuthn</span>
+    </div>
+    <div class="pwa-feature-card">
+      <div class="pwa-feat-icon">⚡</div>
+      <h4>Lightweight &lt;2MB</h4>
+      <p>Full app experience in under 2MB. Loads in seconds even on 3G networks.</p>
+      <span class="pwa-tag">Optimized Bundle</span>
+    </div>
+    <div class="pwa-feature-card">
+      <div class="pwa-feat-icon">🔄</div>
+      <h4>Instant Updates</h4>
+      <p>New features roll out instantly — no manual app updates. Always on the latest version.</p>
+      <span class="pwa-tag">Background Sync</span>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- INSTALL GUIDES -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">How to Install</div>
+    <h2>Step-by-step install guide</h2>
+    <p>Pick your browser and follow the steps — takes under 30 seconds</p>
+  </div>
+  <div class="install-guides">
+
+    <!-- Chrome Android -->
+    <div class="install-guide-card">
+      <div class="guide-header">
+        <div class="browser-icon" style="background:rgba(234,67,53,0.12)">
+          <svg width="22" height="22" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="40" fill="#4285f4"/>
+            <circle cx="50" cy="50" r="18" fill="white"/>
+            <circle cx="50" cy="50" r="10" fill="#4285f4"/>
+            <path d="M50 10 A40 40 0 0 1 84.6 30" stroke="#ea4335" stroke-width="20" fill="none"/>
+            <path d="M84.6 30 A40 40 0 0 1 84.6 70" stroke="#fbbc04" stroke-width="20" fill="none"/>
+            <path d="M84.6 70 A40 40 0 0 1 15.4 70" stroke="#34a853" stroke-width="20" fill="none"/>
+            <path d="M15.4 70 A40 40 0 0 1 15.4 30" stroke="#ea4335" stroke-width="20" fill="none"/>
+            <path d="M15.4 30 A40 40 0 0 1 50 10" stroke="#4285f4" stroke-width="20" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Chrome on Android</h4>
+          <p style="font-size:0.78rem;color:var(--muted)">Android 8+ · Recommended</p>
+        </div>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Open this page in <strong>Chrome browser</strong> on your Android device.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Tap the <strong>three-dot menu <span class="step-icon">⋮</span></strong> in the top right corner.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Select <strong>"Add to Home screen"</strong> from the dropdown menu.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">4</div>
+          <div class="step-text">Confirm by tapping <strong>"Add"</strong> in the pop-up dialog.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">5</div>
+          <div class="step-text">MediCash icon appears on your home screen — <strong>tap to launch!</strong></div>
+        </div>
+      </div>
+      <div class="guide-tip"><span>Pro tip:</span> Chrome may show an automatic install banner at the bottom of the screen — just tap "Install".</div>
+    </div>
+
+    <!-- Safari iOS -->
+    <div class="install-guide-card">
+      <div class="guide-header">
+        <div class="browser-icon" style="background:rgba(0,122,255,0.12)">
+          <svg width="22" height="22" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="46" fill="#007aff" opacity="0.15" stroke="#007aff" stroke-width="4"/>
+            <line x1="50" y1="12" x2="50" y2="88" stroke="#007aff" stroke-width="3" opacity="0.5"/>
+            <line x1="12" y1="50" x2="88" y2="50" stroke="#007aff" stroke-width="3" opacity="0.5"/>
+            <polygon points="50,15 72,72 50,60 28,72" fill="#ff3b30"/>
+            <polygon points="50,85 28,28 50,40 72,28" fill="#007aff"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Safari on iPhone / iPad</h4>
+          <p style="font-size:0.78rem;color:var(--muted)">iOS 16.4+ · Full PWA support</p>
+        </div>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Open this page in <strong>Safari</strong> on your iPhone or iPad.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Tap the <strong>Share button <span class="step-icon">⬆</span></strong> at the bottom of the screen (or top on iPad).</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Scroll down and tap <strong>"Add to Home Screen"</strong> with the plus icon.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">4</div>
+          <div class="step-text">Optionally rename the app, then tap <strong>"Add"</strong> in the top right.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">5</div>
+          <div class="step-text">Find the MediCash icon on your home screen and <strong>tap to open!</strong></div>
+        </div>
+      </div>
+      <div class="guide-tip"><span>Note:</span> Safari PWAs on iOS 16.4+ support push notifications and offline mode. Ensure you're on the latest iOS for the best experience.</div>
+    </div>
+
+    <!-- Desktop Chrome/Edge -->
+    <div class="install-guide-card">
+      <div class="guide-header">
+        <div class="browser-icon" style="background:rgba(0,201,167,0.12)">
+          <svg width="22" height="22" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#00C9A7" stroke-width="8"/>
+            <rect x="20" y="20" width="20" height="60" rx="4" fill="#7C3AED" opacity="0.6"/>
+            <rect x="60" y="20" width="20" height="60" rx="4" fill="#00C9A7" opacity="0.6"/>
+            <rect x="20" y="60" width="60" height="20" rx="4" fill="#F5A623" opacity="0.6"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Desktop Chrome / Edge</h4>
+          <p style="font-size:0.78rem;color:var(--muted)">Windows, Mac, Linux</p>
+        </div>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Open MediCash in <strong>Chrome or Microsoft Edge</strong> on your desktop.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Look for the <strong>install icon <span class="step-icon">⊕</span></strong> in the address bar (right side).</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Click it and select <strong>"Install MediCash"</strong> from the prompt.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">4</div>
+          <div class="step-text">Alternatively: open the <strong>browser menu → "Install MediCash as app"</strong>.</div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">5</div>
+          <div class="step-text">MediCash opens in its own window — <strong>pin to taskbar</strong> for quick access.</div>
+        </div>
+      </div>
+      <div class="guide-tip"><span>Tip:</span> On Edge, go to Settings → Apps → Install this site as an app if the address bar icon doesn't appear.</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- DEMO PHONE -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">Install Experience</div>
+    <h2>See how the install prompt looks</h2>
+  </div>
+  <div class="demo-phone-section">
+    <div class="demo-phone">
+      <div class="demo-phone-screen">
+        <div class="demo-screen-inner">
+          <div class="demo-screen-bg">
+            <div class="dsh">MediCash</div>
+            <div class="dcrd"></div>
+            <div class="drow"></div>
+            <div class="drow"></div>
+            <div class="drow" style="width:70%"></div>
+          </div>
+          <div class="install-prompt">
+            <div class="prompt-top">
+              <div class="prompt-app-icon">M</div>
+              <div>
+                <div class="prompt-title">Add MediCash to Home Screen</div>
+                <div class="prompt-sub">medicash.ekopolitan.com</div>
+              </div>
+            </div>
+            <div class="prompt-btns">
+              <div class="prompt-btn prompt-btn-cancel">Cancel</div>
+              <div class="prompt-btn prompt-btn-add">Add to Home Screen</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-text">
+      <h3>One tap to install</h3>
+      <p>When you visit MediCash in a supported browser, you'll see a native-looking install prompt. Tap "Add to Home Screen" and MediCash appears as a full-screen app — no URL bar, no browser chrome, just your health dashboard.</p>
+      <p>The app icon appears on your home screen exactly like a native app. Launch it anytime, even without internet.</p>
+      <div class="demo-badges">
+        <div class="demo-badge">🏠 Home screen icon</div>
+        <div class="demo-badge">📱 Full screen mode</div>
+        <div class="demo-badge">🔔 Push notifications</div>
+        <div class="demo-badge">📡 Works offline</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- COMPARISON TABLE -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">Why PWA?</div>
+    <h2>PWA vs Native App vs Website</h2>
+    <p>See how MediCash PWA compares across key criteria</p>
+  </div>
+  <div class="comparison-table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th style="width:220px">Feature</th>
+          <th class="col-head-pwa">MediCash PWA ✓</th>
+          <th class="col-head-native">Native App</th>
+          <th class="col-head-web">Regular Website</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-label">Works offline</td>
+          <td class="col-pwa tick-yes">✓ Full offline support</td>
+          <td class="tick-yes">✓ Yes</td>
+          <td class="tick-no">✗ No</td>
+        </tr>
+        <tr>
+          <td class="row-label">No app store needed</td>
+          <td class="col-pwa tick-yes">✓ Direct install</td>
+          <td class="tick-no">✗ Store required</td>
+          <td class="tick-yes">✓ Direct access</td>
+        </tr>
+        <tr>
+          <td class="row-label">Push notifications</td>
+          <td class="col-pwa tick-yes">✓ Web Push API</td>
+          <td class="tick-yes">✓ Yes</td>
+          <td class="tick-no">✗ No</td>
+        </tr>
+        <tr>
+          <td class="row-label">Home screen icon</td>
+          <td class="col-pwa tick-yes">✓ Yes</td>
+          <td class="tick-yes">✓ Yes</td>
+          <td class="tick-no">✗ No</td>
+        </tr>
+        <tr>
+          <td class="row-label">Camera access</td>
+          <td class="col-pwa tick-yes">✓ Via MediaDevices</td>
+          <td class="tick-yes">✓ Full access</td>
+          <td class="tick-partial">~ Limited</td>
+        </tr>
+        <tr>
+          <td class="row-label">Biometric login</td>
+          <td class="col-pwa tick-yes">✓ WebAuthn</td>
+          <td class="tick-yes">✓ Yes</td>
+          <td class="tick-no">✗ No</td>
+        </tr>
+        <tr>
+          <td class="row-label">Instant updates</td>
+          <td class="col-pwa tick-yes">✓ Automatic</td>
+          <td class="tick-partial">~ Manual update</td>
+          <td class="tick-yes">✓ Always latest</td>
+        </tr>
+        <tr>
+          <td class="row-label">Install size</td>
+          <td class="col-pwa tick-yes" style="color:var(--teal)">&lt; 2MB</td>
+          <td style="color:var(--muted)">40–150MB</td>
+          <td style="color:var(--teal)">0MB (browser)</td>
+        </tr>
+        <tr>
+          <td class="row-label">Full screen / no browser bar</td>
+          <td class="col-pwa tick-yes">✓ Yes</td>
+          <td class="tick-yes">✓ Yes</td>
+          <td class="tick-no">✗ No</td>
+        </tr>
+        <tr>
+          <td class="row-label">Cross-platform</td>
+          <td class="col-pwa tick-yes">✓ Any device / OS</td>
+          <td class="tick-no">✗ Platform-specific</td>
+          <td class="tick-yes">✓ Any browser</td>
+        </tr>
+        <tr>
+          <td class="row-label">Background sync</td>
+          <td class="col-pwa tick-yes">✓ Service Worker</td>
+          <td class="tick-yes">✓ Yes</td>
+          <td class="tick-no">✗ No</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="section-divider-full" style="max-width:1200px;margin:0 auto"/>
+
+<!-- SERVICE WORKER FEATURES -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">Under the Hood</div>
+    <h2>Service Worker capabilities</h2>
+    <p>MediCash PWA is powered by a full-featured service worker for a native-quality experience</p>
+  </div>
+  <div class="sw-features">
+    <div class="sw-card">
+      <div class="sw-icon sw-icon-teal">💾</div>
+      <div class="sw-text">
+        <h5>Intelligent Caching</h5>
+        <p>Assets cached on first load using a stale-while-revalidate strategy. Critical API responses cached for 24 hours offline access.</p>
+      </div>
+    </div>
+    <div class="sw-card">
+      <div class="sw-icon sw-icon-purple">🔄</div>
+      <div class="sw-text">
+        <h5>Background Sync</h5>
+        <p>Submit a claim without internet — it queues automatically and syncs the moment connectivity returns. Zero data loss guaranteed.</p>
+      </div>
+    </div>
+    <div class="sw-card">
+      <div class="sw-icon sw-icon-gold">🔔</div>
+      <div class="sw-text">
+        <h5>Web Push Notifications</h5>
+        <p>Claim status updates, SEER score changes, MediPoints earned — all delivered instantly via Web Push even when the app is closed.</p>
+      </div>
+    </div>
+    <div class="sw-card">
+      <div class="sw-icon sw-icon-teal">⚡</div>
+      <div class="sw-text">
+        <h5>Precaching</h5>
+        <p>Core app shell, fonts, and critical assets precached at install time. App loads instantly from cache — no network wait.</p>
+      </div>
+    </div>
+    <div class="sw-card">
+      <div class="sw-icon sw-icon-purple">🛡️</div>
+      <div class="sw-text">
+        <h5>HTTPS Only</h5>
+        <p>Service workers require HTTPS — all MediCash PWA traffic is end-to-end encrypted. Your health data is always secure.</p>
+      </div>
+    </div>
+    <div class="sw-card">
+      <div class="sw-icon sw-icon-gold">📊</div>
+      <div class="sw-text">
+        <h5>Offline Analytics</h5>
+        <p>Usage events queue locally during offline sessions and batch-sync when online. Full session data preserved for SEER insights.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section">
+  <div class="cta-section">
+    <h2>Install MediCash Now</h2>
+    <p>One tap. No app store. Full healthcare finance on every device.</p>
+    <button class="btn btn-primary btn-lg" onclick="installPWA()" id="main-install-btn">⬇ Install MediCash PWA</button>
+    <div id="install-fallback" class="install-instructions">
+      <h4>Manual Install Instructions</h4>
+      <ol>
+        <li><strong>Android / Chrome:</strong> Tap the menu (⋮) → "Add to Home screen" → "Add"</li>
+        <li><strong>iPhone / Safari:</strong> Tap Share (⬆) → "Add to Home Screen" → "Add"</li>
+        <li><strong>Desktop Chrome:</strong> Click the ⊕ icon in the address bar → "Install"</li>
+        <li><strong>Desktop Edge:</strong> Menu (…) → Apps → "Install this site as an app"</li>
+        <li><strong>Desktop Firefox:</strong> Address bar → Install icon (if visible) or use menu</li>
+      </ol>
+    </div>
+    <div style="display:flex;justify-content:center;gap:1rem;margin-top:1.5rem;flex-wrap:wrap">
+      <a href="medicash-ios.html" class="btn btn-outline">iOS App Store</a>
+      <a href="medicash-android.html" class="btn btn-outline">Google Play</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-links">
+    <a href="medicash.html">Home</a>
+    <a href="medicash-onboarding.html">Get Started</a>
+    <a href="medicash-dashboard.html">Dashboard</a>
+    <a href="medicash-ios.html">iOS App</a>
+    <a href="medicash-android.html">Android App</a>
+    <a href="medicash-demo.html">Live Demo</a>
+  </div>
+  <div class="footer-copy">© 2026 MediCash · Ekopolitan Technologies Ltd · Progressive Web App</div>
+</footer>
+
+<script>
+// PWA Install prompt
+let installPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  // Show a subtle indicator that PWA can be installed
+  document.querySelectorAll('[onclick="installPWA()"]').forEach(btn => {
+    btn.style.boxShadow = '0 0 0 3px rgba(0,201,167,0.3)';
+  });
+});
+
+function installPWA() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    installPrompt.userChoice.then((choiceResult) => {
+      if (choiceResult.outcome === 'accepted') {
+        console.log('MediCash PWA installed');
+        document.getElementById('install-fallback').classList.remove('show');
+        document.getElementById('main-install-btn').textContent = '✓ Installed!';
+        document.getElementById('main-install-btn').style.background = '#4ade80';
+      }
+      installPrompt = null;
+    });
+  } else {
+    // Show manual instructions
+    const fallback = document.getElementById('install-fallback');
+    fallback.classList.toggle('show');
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  document.querySelectorAll('[onclick="installPWA()"]').forEach(btn => {
+    btn.textContent = '✓ MediCash Installed!';
+    btn.style.background = '#4ade80';
+    btn.style.color = '#0B1426';
+  });
+});
+
+// Register service worker (would be real in production)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    // In production: navigator.serviceWorker.register('/sw.js')
+    console.log('MediCash PWA: Service Worker support detected');
+  });
+}
+
+// Animate comparison table on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.pwa-feature-card, .sw-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
