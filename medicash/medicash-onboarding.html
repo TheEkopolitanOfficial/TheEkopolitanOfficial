@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCash — Open Your Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:#0B1426;--navy-mid:#132040;--navy-light:#1E3A5F;
+      --teal:#00C9A7;--teal-dim:#00A688;--teal-glow:rgba(0,201,167,0.12);
+      --gold:#F5A623;--purple:#7C3AED;--purple-glow:rgba(124,58,237,0.12);
+      --green:#10B981;--red:#EF4444;--amber:#F59E0B;
+      --text:#F8FAFC;--muted:#94A3B8;--border:rgba(255,255,255,0.08);
+      --card:rgba(19,32,64,0.9);--radius:16px;--font:'Inter',sans-serif;
+      --display:'Space Grotesk',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:var(--font);background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;}
+    .bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 10% 20%,rgba(0,201,167,0.07) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 90% 80%,rgba(124,58,237,0.07) 0%,transparent 60%);}
+    .layout{display:grid;grid-template-columns:380px 1fr;min-height:100vh;position:relative;z-index:1;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{background:var(--card);border-right:1px solid var(--border);padding:36px 32px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+    .sidebar-logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:48px;}
+    .logo-mark{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--teal),var(--purple));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:white;font-family:var(--display);}
+    .logo-text{font-family:var(--display);font-size:18px;font-weight:700;}
+    .logo-text span{color:var(--teal);}
+    .steps-list{list-style:none;flex:1;}
+    .step-item{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+    .step-item:last-child{border-bottom:none;}
+    .step-num{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--border);color:var(--muted);transition:all 0.3s ease;}
+    .step-item.active .step-num{background:var(--teal);border-color:var(--teal);color:var(--navy);}
+    .step-item.done .step-num{background:var(--navy-mid);border-color:var(--teal);color:var(--teal);}
+    .step-item.done .step-num::after{content:'✓';}
+    .step-item.done .step-num span{display:none;}
+    .step-info{padding-top:4px;}
+    .step-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:3px;}
+    .step-title{font-size:14px;font-weight:600;color:var(--muted);}
+    .step-item.active .step-title{color:var(--text);}
+    .step-item.done .step-title{color:var(--muted);}
+    .sidebar-footer{margin-top:32px;padding-top:24px;border-top:1px solid var(--border);}
+    .sidebar-footer p{font-size:12px;color:var(--muted);line-height:1.6;}
+    .sidebar-trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+    .trust-chip{padding:4px 10px;border-radius:50px;background:rgba(255,255,255,0.05);border:1px solid var(--border);font-size:10px;font-weight:600;color:var(--muted);}
+    .seer-sidebar{margin-top:24px;padding:16px;border-radius:12px;background:var(--purple-glow);border:1px solid rgba(124,58,237,0.2);}
+    .seer-sidebar-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#A78BFA;margin-bottom:6px;}
+    .seer-sidebar-text{font-size:12px;color:var(--muted);line-height:1.5;}
+
+    /* ── MAIN CONTENT ── */
+    .main{padding:48px;display:flex;flex-direction:column;overflow-y:auto;}
+    .progress-bar{height:3px;background:rgba(255,255,255,0.06);border-radius:50px;margin-bottom:48px;}
+    .progress-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--teal),var(--purple));transition:width 0.5s ease;}
+    .step-panel{display:none;animation:fadeIn 0.4s ease;}
+    .step-panel.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .panel-header{margin-bottom:36px;}
+    .panel-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--teal);margin-bottom:10px;}
+    .panel-title{font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:10px;}
+    .panel-sub{font-size:15px;color:var(--muted);line-height:1.65;}
+
+    /* ── TYPE SELECTOR ── */
+    .type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:8px;}
+    .type-opt{padding:20px;border-radius:14px;border:2px solid var(--border);background:rgba(255,255,255,0.03);cursor:pointer;transition:all 0.25s ease;display:flex;flex-direction:column;gap:8px;}
+    .type-opt:hover{border-color:rgba(255,255,255,0.2);transform:translateY(-2px);}
+    .type-opt.selected{border-color:var(--teal);background:var(--teal-glow);}
+    .type-opt-icon{font-size:28px;}
+    .type-opt-name{font-family:var(--display);font-size:15px;font-weight:700;}
+    .type-opt-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+
+    /* ── FORM ELEMENTS ── */
+    .form-grid{display:grid;gap:20px;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;}
+    .form-label{font-size:13px;font-weight:600;color:var(--muted);}
+    .form-input,.form-select{width:100%;padding:14px 16px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font);font-size:14px;outline:none;transition:all 0.2s ease;}
+    .form-input:focus,.form-select:focus{border-color:var(--teal);background:rgba(0,201,167,0.04);}
+    .form-input::placeholder{color:rgba(148,163,184,0.5);}
+    .form-select option{background:var(--navy-mid);}
+    .form-hint{font-size:11px;color:var(--muted);margin-top:2px;}
+    .form-group .char-count{font-size:11px;color:var(--muted);text-align:right;}
+
+    /* ── PLAN CARDS ── */
+    .plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+    .plan-card{padding:24px;border-radius:14px;border:2px solid var(--border);cursor:pointer;transition:all 0.25s ease;background:rgba(255,255,255,0.02);}
+    .plan-card:hover{border-color:rgba(255,255,255,0.2);transform:translateY(-2px);}
+    .plan-card.selected{border-color:var(--teal);background:var(--teal-glow);}
+    .plan-popular{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--teal);margin-bottom:8px;}
+    .plan-name{font-family:var(--display);font-size:18px;font-weight:700;margin-bottom:4px;}
+    .plan-price{font-size:22px;font-weight:800;font-family:var(--display);color:var(--teal);}
+    .plan-period{font-size:12px;color:var(--muted);}
+    .plan-features{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:6px;}
+    .plan-features li{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+    .plan-features li::before{content:'✓';color:var(--teal);font-weight:700;}
+
+    /* ── CARD PREVIEW ── */
+    .card-preview-wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:28px;}
+    .card-preview{width:320px;height:190px;border-radius:18px;padding:24px;position:relative;overflow:hidden;flex-shrink:0;}
+    .card-preview.virtual{background:linear-gradient(135deg,#1E3A5F 0%,#0B1426 100%);border:1px solid rgba(0,201,167,0.25);}
+    .card-preview.physical{background:linear-gradient(135deg,#2D1B69 0%,#0B1426 100%);border:1px solid rgba(124,58,237,0.3);}
+    .card-type-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,0.5);margin-bottom:12px;}
+    .card-chip{width:36px;height:26px;border-radius:5px;background:linear-gradient(135deg,#f5a623,#d4891a);margin-bottom:16px;}
+    .card-number{font-family:'Courier New',monospace;font-size:15px;letter-spacing:3px;color:rgba(255,255,255,0.65);margin-bottom:14px;}
+    .card-meta{display:flex;justify-content:space-between;align-items:flex-end;}
+    .card-name{font-size:13px;font-weight:600;}
+    .card-logo-text{font-family:var(--display);font-size:11px;font-weight:700;color:var(--teal);}
+    .card-gloss{position:absolute;top:-40%;right:-20%;width:120%;height:120%;background:radial-gradient(ellipse,rgba(255,255,255,0.04) 0%,transparent 70%);pointer-events:none;}
+    .card-type-toggle{display:flex;gap:10px;margin-bottom:20px;}
+    .toggle-btn{padding:8px 18px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all 0.2s;}
+    .toggle-btn.active{background:var(--teal-glow);border-color:var(--teal);color:var(--teal);}
+
+    /* ── KYC ── */
+    .kyc-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+    .kyc-opt{padding:20px;border-radius:12px;border:2px solid var(--border);cursor:pointer;transition:all 0.2s;text-align:center;}
+    .kyc-opt:hover{border-color:rgba(255,255,255,0.2);}
+    .kyc-opt.selected{border-color:var(--teal);background:var(--teal-glow);}
+    .kyc-icon{font-size:32px;margin-bottom:10px;}
+    .kyc-name{font-size:14px;font-weight:700;}
+    .kyc-desc{font-size:11px;color:var(--muted);margin-top:4px;}
+    .upload-zone{border:2px dashed rgba(255,255,255,0.12);border-radius:12px;padding:40px;text-align:center;cursor:pointer;transition:all 0.2s;margin-top:16px;}
+    .upload-zone:hover{border-color:var(--teal);background:var(--teal-glow);}
+    .upload-icon{font-size:36px;margin-bottom:12px;}
+    .upload-label{font-size:14px;font-weight:600;margin-bottom:6px;}
+    .upload-hint{font-size:12px;color:var(--muted);}
+
+    /* ── FUNDING ── */
+    .funding-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px;}
+    .fund-opt{padding:18px;border-radius:12px;border:2px solid var(--border);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px;}
+    .fund-opt:hover{border-color:rgba(255,255,255,0.2);}
+    .fund-opt.selected{border-color:var(--teal);background:var(--teal-glow);}
+    .fund-icon{font-size:24px;}
+    .fund-name{font-size:13px;font-weight:600;}
+    .fund-sub{font-size:11px;color:var(--muted);}
+
+    /* ── BUTTON ── */
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:50px;font-weight:600;font-size:15px;cursor:pointer;border:none;transition:all 0.2s ease;text-decoration:none;font-family:var(--font);}
+    .btn-primary{background:var(--teal);color:var(--navy);}
+    .btn-primary:hover{background:var(--teal-dim);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,201,167,0.3);}
+    .btn-secondary{background:rgba(255,255,255,0.07);color:var(--text);border:1px solid var(--border);}
+    .btn-secondary:hover{background:rgba(255,255,255,0.1);}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important;}
+    .nav-buttons{display:flex;justify-content:space-between;align-items:center;margin-top:40px;padding-top:28px;border-top:1px solid var(--border);}
+
+    /* ── SUCCESS ── */
+    .success-wrap{text-align:center;padding:40px 0;}
+    .success-icon{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,rgba(0,201,167,0.2),rgba(124,58,237,0.2));border:2px solid rgba(0,201,167,0.4);display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 28px;}
+    .success-title{font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:12px;}
+    .success-sub{font-size:16px;color:var(--muted);margin-bottom:36px;line-height:1.6;}
+    .success-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+    .account-summary{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:28px;text-align:left;}
+    .summary-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;}
+    .summary-row:last-child{border-bottom:none;}
+    .summary-key{color:var(--muted);}
+    .summary-val{font-weight:600;}
+    .seer-onboard-box{background:var(--purple-glow);border:1px solid rgba(124,58,237,0.25);border-radius:12px;padding:18px;margin-top:16px;display:flex;gap:14px;align-items:flex-start;}
+    .seer-onboard-icon{font-size:24px;flex-shrink:0;}
+
+    /* ── DEPENDENT ROWS ── */
+    .dependent-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;padding:16px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);margin-bottom:12px;}
+    .add-dependent-btn{display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;background:rgba(255,255,255,0.04);border:1.5px dashed rgba(255,255,255,0.12);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;transition:all 0.2s;width:100%;justify-content:center;}
+    .add-dependent-btn:hover{border-color:var(--teal);color:var(--teal);}
+    .remove-btn{padding:8px 12px;border-radius:8px;background:rgba(239,68,68,0.1);border:none;color:var(--red);cursor:pointer;font-size:16px;transition:all 0.2s;align-self:flex-end;}
+    .remove-btn:hover{background:rgba(239,68,68,0.2);}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px){
+      .layout{grid-template-columns:1fr;}
+      .sidebar{display:none;}
+      .main{padding:28px 20px;}
+    }
+    @media(max-width:600px){.form-row{grid-template-columns:1fr;}.type-grid{grid-template-columns:1fr 1fr;}.card-preview{width:100%;}}
+
+    /* Checkbox custom */
+    .checkbox-group{display:flex;align-items:flex-start;gap:10px;cursor:pointer;}
+    .checkbox-group input{width:18px;height:18px;accent-color:var(--teal);flex-shrink:0;margin-top:2px;}
+    .checkbox-group label{font-size:13px;color:var(--muted);cursor:pointer;}
+    .checkbox-group label a{color:var(--teal);}
+    input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:50px;background:rgba(255,255,255,0.08);outline:none;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--teal);cursor:pointer;}
+  </style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="medicash.html" class="sidebar-logo">
+      <div class="logo-mark">M</div>
+      <span class="logo-text">Medi<span>Cash</span></span>
+    </a>
+    <ul class="steps-list" id="stepsList">
+      <li class="step-item active" data-step="1">
+        <div class="step-num"><span>1</span></div>
+        <div class="step-info"><div class="step-label">Step 1</div><div class="step-title">Account Type</div></div>
+      </li>
+      <li class="step-item" data-step="2">
+        <div class="step-num"><span>2</span></div>
+        <div class="step-info"><div class="step-label">Step 2</div><div class="step-title">Personal Info</div></div>
+      </li>
+      <li class="step-item" data-step="3">
+        <div class="step-num"><span>3</span></div>
+        <div class="step-info"><div class="step-label">Step 3</div><div class="step-title">Dependants & Coverage</div></div>
+      </li>
+      <li class="step-item" data-step="4">
+        <div class="step-num"><span>4</span></div>
+        <div class="step-info"><div class="step-label">Step 4</div><div class="step-title">Choose Plan</div></div>
+      </li>
+      <li class="step-item" data-step="5">
+        <div class="step-num"><span>5</span></div>
+        <div class="step-info"><div class="step-label">Step 5</div><div class="step-title">Identity Verification</div></div>
+      </li>
+      <li class="step-item" data-step="6">
+        <div class="step-num"><span>6</span></div>
+        <div class="step-info"><div class="step-label">Step 6</div><div class="step-title">Card Setup</div></div>
+      </li>
+      <li class="step-item" data-step="7">
+        <div class="step-num"><span>7</span></div>
+        <div class="step-info"><div class="step-label">Step 7</div><div class="step-title">Fund Account</div></div>
+      </li>
+      <li class="step-item" data-step="8">
+        <div class="step-num"><span>8</span></div>
+        <div class="step-info"><div class="step-label">Step 8</div><div class="step-title">All Done!</div></div>
+      </li>
+    </ul>
+    <div class="seer-sidebar">
+      <div class="seer-sidebar-title">👁️ SEER AI Active</div>
+      <div class="seer-sidebar-text">SEER is observing your onboarding in real time to personalise your wellbeing score baseline and recommend the right plan for your health profile.</div>
+    </div>
+    <div class="sidebar-footer">
+      <p>Your data is encrypted end-to-end. We comply with NDPR, HIPAA, and PCI DSS standards.</p>
+      <div class="sidebar-trust">
+        <span class="trust-chip">NDPR</span>
+        <span class="trust-chip">PCI DSS</span>
+        <span class="trust-chip">CBN</span>
+        <span class="trust-chip">256-bit AES</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:12.5%"></div></div>
+
+    <!-- STEP 1: ACCOUNT TYPE -->
+    <div class="step-panel active" id="step1">
+      <div class="panel-header">
+        <div class="panel-tag">Step 1 of 8</div>
+        <h1 class="panel-title">Who is this account for?</h1>
+        <p class="panel-sub">Choose the account type that best describes you. Each unlocks a tailored experience, card, and claims flow.</p>
+      </div>
+      <div class="type-grid">
+        <div class="type-opt" data-type="individual" onclick="selectType(this,'individual')">
+          <div class="type-opt-icon">🙋</div>
+          <div class="type-opt-name">Individual</div>
+          <div class="type-opt-desc">Just me — personal health finance</div>
+        </div>
+        <div class="type-opt" data-type="spouse" onclick="selectType(this,'spouse')">
+          <div class="type-opt-icon">💑</div>
+          <div class="type-opt-name">Spouse & Family</div>
+          <div class="type-opt-desc">Me and my partner, shared plan</div>
+        </div>
+        <div class="type-opt" data-type="guardian" onclick="selectType(this,'guardian')">
+          <div class="type-opt-icon">👶</div>
+          <div class="type-opt-name">Guardian & Kids</div>
+          <div class="type-opt-desc">Parent or guardian covering children</div>
+        </div>
+        <div class="type-opt" data-type="business" onclick="selectType(this,'business')">
+          <div class="type-opt-icon">🏢</div>
+          <div class="type-opt-name">Business (SME)</div>
+          <div class="type-opt-desc">Group plan for up to 500 staff</div>
+        </div>
+        <div class="type-opt" data-type="enterprise" onclick="selectType(this,'enterprise')">
+          <div class="type-opt-icon">🌐</div>
+          <div class="type-opt-name">Enterprise</div>
+          <div class="type-opt-desc">Large corp or HMO — custom rails</div>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <a href="medicash.html" class="btn btn-secondary">← Back to Home</a>
+        <button class="btn btn-primary" onclick="nextStep()" id="step1Next" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: PERSONAL INFO -->
+    <div class="step-panel" id="step2">
+      <div class="panel-header">
+        <div class="panel-tag">Step 2 of 8</div>
+        <h1 class="panel-title">Tell us about yourself</h1>
+        <p class="panel-sub">This information is used to personalise your plan and set your initial SEER wellbeing baseline.</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" type="text" placeholder="Adewale" id="firstName" /></div>
+          <div class="form-group"><label class="form-label">Last Name *</label><input class="form-input" type="text" placeholder="Okonkwo" id="lastName" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email Address *</label><input class="form-input" type="email" placeholder="adewale@example.com" id="email" /><span class="form-hint">We'll send your card details and account confirmation here.</span></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Phone Number *</label><input class="form-input" type="tel" placeholder="+234 801 234 5678" id="phone" /></div>
+          <div class="form-group"><label class="form-label">Date of Birth *</label><input class="form-input" type="date" id="dob" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Gender</label>
+            <select class="form-select" id="gender"><option value="">Select...</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Country *</label>
+            <select class="form-select" id="country"><option value="">Select...</option><option selected>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United Kingdom</option><option>United States</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">State / Region *</label>
+          <select class="form-select" id="state"><option value="">Select...</option><option>Lagos</option><option>Abuja (FCT)</option><option>Rivers</option><option>Kano</option><option>Oyo</option><option>Other</option></select>
+        </div>
+        <div id="businessFields" style="display:none">
+          <div class="form-group" style="margin-bottom:16px"><label class="form-label">Company / Organisation Name *</label><input class="form-input" type="text" placeholder="Acme Corp Nigeria Ltd" id="companyName" /></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">RC Number</label><input class="form-input" type="text" placeholder="RC1234567" /></div>
+            <div class="form-group"><label class="form-label">Number of Employees</label><input class="form-input" type="number" placeholder="e.g. 120" id="empCount" /></div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Create Password *</label><input class="form-input" type="password" placeholder="At least 12 characters" id="password" /></div>
+        <div class="form-group">
+          <label class="checkbox-group"><input type="checkbox" id="termsCheck" /><label for="termsCheck">I agree to MediCash's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand SEER AI will process my health data to compute wellbeing scores.</label></label>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: DEPENDANTS -->
+    <div class="step-panel" id="step3">
+      <div class="panel-header">
+        <div class="panel-tag">Step 3 of 8</div>
+        <h1 class="panel-title" id="step3Title">Add Dependants</h1>
+        <p class="panel-sub" id="step3Sub">Add your spouse, children, or other family members you'd like to cover under this plan.</p>
+      </div>
+      <div id="dependantList"></div>
+      <button class="add-dependent-btn" onclick="addDependant()">+ Add Dependant</button>
+      <div style="margin-top:24px;padding:16px;border-radius:12px;background:rgba(0,201,167,0.06);border:1px solid rgba(0,201,167,0.15)">
+        <div style="font-size:13px;color:var(--teal);font-weight:600;margin-bottom:4px">👁️ SEER Tip</div>
+        <div style="font-size:13px;color:var(--muted)">Each dependant gets their own SEER wellbeing profile, tracked separately and aggregated into your family health score.</div>
+      </div>
+      <div id="businessStep3" style="display:none">
+        <p style="font-size:14px;color:var(--muted);margin:16px 0">For business accounts, you can onboard employees individually or via bulk CSV upload after account creation.</p>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: PLAN -->
+    <div class="step-panel" id="step4">
+      <div class="panel-header">
+        <div class="panel-tag">Step 4 of 8</div>
+        <h1 class="panel-title">Choose Your Plan</h1>
+        <p class="panel-sub">All plans include SEER AI observability and a wellbeing score. Upgrade or downgrade anytime.</p>
+      </div>
+      <div class="plan-grid" id="planGrid">
+        <!-- Populated by JS based on account type -->
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: KYC -->
+    <div class="step-panel" id="step5">
+      <div class="panel-header">
+        <div class="panel-tag">Step 5 of 8</div>
+        <h1 class="panel-title">Verify Your Identity</h1>
+        <p class="panel-sub">We're required by the CBN to verify your identity before issuing your MediCash card. This takes under 2 minutes.</p>
+      </div>
+      <div class="kyc-options">
+        <div class="kyc-opt selected" onclick="selectKYC(this,'nin')">
+          <div class="kyc-icon">🪪</div>
+          <div class="kyc-name">NIN</div>
+          <div class="kyc-desc">National Identity Number</div>
+        </div>
+        <div class="kyc-opt" onclick="selectKYC(this,'bvn')">
+          <div class="kyc-icon">🏦</div>
+          <div class="kyc-name">BVN</div>
+          <div class="kyc-desc">Bank Verification Number</div>
+        </div>
+        <div class="kyc-opt" onclick="selectKYC(this,'passport')">
+          <div class="kyc-icon">📗</div>
+          <div class="kyc-name">Passport</div>
+          <div class="kyc-desc">International passport</div>
+        </div>
+        <div class="kyc-opt" onclick="selectKYC(this,'drivers')">
+          <div class="kyc-icon">🚗</div>
+          <div class="kyc-name">Driver's Licence</div>
+          <div class="kyc-desc">Valid driving licence</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" id="kycIdLabel">NIN Number *</label>
+          <input class="form-input" type="text" placeholder="Enter your NIN" id="kycIdInput" maxlength="11" />
+          <span class="form-hint">Your NIN is 11 digits. Find it by dialling *346# on any network.</span>
+        </div>
+        <div class="upload-zone" onclick="this.querySelector('input').click()">
+          <div class="upload-icon">📄</div>
+          <div class="upload-label">Upload ID Document</div>
+          <div class="upload-hint">JPG, PNG or PDF · Max 5MB · Must be clearly visible</div>
+          <input type="file" style="display:none" accept="image/*,.pdf" />
+        </div>
+        <div class="upload-zone" onclick="this.querySelector('input').click()">
+          <div class="upload-icon">🤳</div>
+          <div class="upload-label">Take a Selfie</div>
+          <div class="upload-hint">We'll match it to your ID document using AI facial verification</div>
+          <input type="file" style="display:none" accept="image/*" capture="user" />
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep()">Verify & Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: CARD SETUP -->
+    <div class="step-panel" id="step6">
+      <div class="panel-header">
+        <div class="panel-tag">Step 6 of 8</div>
+        <h1 class="panel-title">Set Up Your Card</h1>
+        <p class="panel-sub">Your virtual card is ready instantly. Order a physical Mastercard — delivered within 5 business days.</p>
+      </div>
+      <div class="card-type-toggle">
+        <button class="toggle-btn active" onclick="toggleCard(this,'virtual')">💳 Virtual Card</button>
+        <button class="toggle-btn" onclick="toggleCard(this,'physical')">📦 Physical Card</button>
+      </div>
+      <div class="card-preview-wrap">
+        <div class="card-preview virtual" id="cardPreview">
+          <div class="card-gloss"></div>
+          <div class="card-type-label">MediCash Virtual Card</div>
+          <div class="card-chip"></div>
+          <div class="card-number" id="cardNumDisplay">4815 •••• •••• ••••</div>
+          <div class="card-meta">
+            <div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Card Holder</div>
+              <div class="card-name" id="cardNameDisplay">YOUR NAME</div>
+            </div>
+            <div class="card-logo-text">MediCash ✦<br><span style="font-size:9px;color:rgba(255,255,255,0.4)">MASTERCARD</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6">Your virtual card is issued instantly and works at any merchant that accepts Mastercard — including pharmacies, labs, hospitals, and online health stores.</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="color:var(--teal)">✓</span> Accepted at 200+ network hospitals</div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="color:var(--teal)">✓</span> Apple Pay & Google Pay ready</div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="color:var(--teal)">✓</span> Freeze / unfreeze in-app instantly</div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="color:var(--teal)">✓</span> SEER monitors every transaction</div>
+          </div>
+        </div>
+      </div>
+      <div id="physicalDelivery" style="display:none">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Delivery Address *</label><input class="form-input" type="text" placeholder="123 Victoria Island, Lagos" /></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">City *</label><input class="form-input" type="text" placeholder="Lagos" /></div>
+            <div class="form-group"><label class="form-label">Postcode</label><input class="form-input" type="text" placeholder="101001" /></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:14px 18px;border-radius:10px;background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);font-size:13px;color:var(--muted)">
+          📦 Physical card delivery: ₦1,500 · Arrives in 3–5 business days
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <label class="form-label" style="margin-bottom:10px;display:block">Set Daily Spend Limit</label>
+        <input type="range" min="10000" max="500000" step="10000" value="100000" id="spendSlider" oninput="updateSpendLimit(this)" />
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px">
+          <span>₦10,000</span><span id="spendLimitDisplay" style="color:var(--teal);font-weight:700">₦100,000 / day</span><span>₦500,000</span>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 7: FUND -->
+    <div class="step-panel" id="step7">
+      <div class="panel-header">
+        <div class="panel-tag">Step 7 of 8</div>
+        <h1 class="panel-title">Fund Your Account</h1>
+        <p class="panel-sub">Add an initial deposit to activate your card. You can also set up recurring top-ups for seamless health spending.</p>
+      </div>
+      <div class="funding-options">
+        <div class="fund-opt selected" onclick="selectFunding(this)">
+          <div class="fund-icon">🏦</div><div><div class="fund-name">Bank Transfer</div><div class="fund-sub">NIBSS / Direct transfer</div></div>
+        </div>
+        <div class="fund-opt" onclick="selectFunding(this)">
+          <div class="fund-icon">💳</div><div><div class="fund-name">Debit Card</div><div class="fund-sub">Instant funding</div></div>
+        </div>
+        <div class="fund-opt" onclick="selectFunding(this)">
+          <div class="fund-icon">📲</div><div><div class="fund-name">Mobile Money</div><div class="fund-sub">MTN, Airtel, 9mobile</div></div>
+        </div>
+        <div class="fund-opt" onclick="selectFunding(this)">
+          <div class="fund-icon">🪙</div><div><div class="fund-name">Stablecoin</div><div class="fund-sub">USDC / USDT</div></div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Initial Deposit Amount (₦) *</label>
+          <input class="form-input" type="number" placeholder="e.g. 50000" id="depositAmount" min="5000" />
+          <span class="form-hint">Minimum: ₦5,000. Your plan contribution will be debited automatically.</span>
+        </div>
+        <div id="bankDetails" style="background:rgba(0,201,167,0.06);border:1px solid rgba(0,201,167,0.15);border-radius:12px;padding:20px">
+          <div style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:14px">Your Dedicated MediCash Account Number</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Account Name:</span><span style="font-weight:600" id="bankAcctName">Loading...</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Account Number:</span><span style="font-weight:700;color:var(--teal);font-family:'Courier New',monospace">0123456789</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Bank:</span><span style="font-weight:600">Wema Bank (MediCash)</span></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-group"><input type="checkbox" id="autoTopup" /><label for="autoTopup">Enable automatic monthly top-up of ₦<input type="number" style="width:80px;display:inline;padding:2px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px" value="20000" /> on the 1st of each month</label></label>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep()">Activate Account →</button>
+      </div>
+    </div>
+
+    <!-- STEP 8: SUCCESS -->
+    <div class="step-panel" id="step8">
+      <div class="success-wrap">
+        <div class="success-icon">🎉</div>
+        <h1 class="success-title">You're all set!</h1>
+        <p class="success-sub">Your MediCash account is active. SEER has computed your initial wellbeing score and your virtual card is ready to use.</p>
+        <div class="account-summary" id="accountSummary">
+          <div class="summary-row"><span class="summary-key">Account Type</span><span class="summary-val" id="summAcctType">Individual</span></div>
+          <div class="summary-row"><span class="summary-key">Plan</span><span class="summary-val" id="summPlan">Premium</span></div>
+          <div class="summary-row"><span class="summary-key">Card</span><span class="summary-val">Virtual Mastercard — Active ✅</span></div>
+          <div class="summary-row"><span class="summary-key">SEER Wellbeing Score</span><span class="summary-val" style="color:var(--teal)">72 / 100 (Baseline)</span></div>
+          <div class="summary-row"><span class="summary-key">Wellbeing Percentile</span><span class="summary-val">Top 35% — <em style="color:var(--muted)">Keep going!</em></span></div>
+          <div class="summary-row"><span class="summary-key">MediCash Account No.</span><span class="summary-val" style="font-family:'Courier New',monospace;color:var(--teal)">MC-2026-<span id="summAcctNum">00000</span></span></div>
+        </div>
+        <div class="seer-onboard-box">
+          <div class="seer-onboard-icon">🤖</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#A78BFA;margin-bottom:6px">SEER Initial Prescription</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.55">Schedule a preventive health check within 30 days to boost your wellbeing score by +12 points and unlock <strong style="color:var(--gold)">MediCash Silver</strong> rewards tier — earning 3% cashback on all healthcare spend.</div>
+          </div>
+        </div>
+        <div class="success-actions">
+          <a href="medicash-dashboard.html" class="btn btn-primary" style="font-size:16px;padding:16px 32px">Open Dashboard →</a>
+          <a href="medicash.html" class="btn btn-secondary">Back to Home</a>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="medicash-ios.html" class="btn btn-secondary" style="padding:10px 18px;font-size:13px">🍎 Download iOS App</a>
+          <a href="medicash-android.html" class="btn btn-secondary" style="padding:10px 18px;font-size:13px">🤖 Download Android</a>
+          <a href="medicash-pwa.html" class="btn btn-secondary" style="padding:10px 18px;font-size:13px">⚡ Install PWA</a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let currentStep = 1;
+  let accountType = '';
+  let selectedPlan = '';
+  let dependantCount = 0;
+
+  // Pre-select from URL
+  const urlType = new URLSearchParams(window.location.search).get('type');
+  const urlPlan = new URLSearchParams(window.location.search).get('plan');
+  if (urlType) {
+    setTimeout(() => {
+      const opt = document.querySelector(`[data-type="${urlType}"]`);
+      if (opt) selectType(opt, urlType);
+    }, 100);
+  }
+
+  function selectType(el, type) {
+    document.querySelectorAll('.type-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    accountType = type;
+    document.getElementById('step1Next').disabled = false;
+    // Show/hide business fields
+    document.getElementById('businessFields').style.display = (type==='business'||type==='enterprise') ? 'block' : 'none';
+    // Update step 3 content
+    updateStep3(type);
+    // Populate plans
+    populatePlans(type);
+  }
+
+  function updateStep3(type) {
+    const t = document.getElementById('step3Title');
+    const s = document.getElementById('step3Sub');
+    const biz = document.getElementById('businessStep3');
+    if (type==='guardian') {
+      t.textContent = 'Add Children';
+      s.textContent = 'Add the children you are the guardian for. Each child gets their own health sub-account and card.';
+      biz.style.display='none';
+    } else if (type==='spouse') {
+      t.textContent = 'Add Spouse & Family';
+      s.textContent = 'Add your spouse and any dependants to include them in your shared family plan.';
+      biz.style.display='none';
+    } else if (type==='business'||type==='enterprise') {
+      t.textContent = 'Business Coverage';
+      s.textContent = 'Define your employee coverage scope. Bulk employee onboarding is available after setup.';
+      biz.style.display='block';
+    } else {
+      t.textContent = 'Add Dependants (Optional)';
+      s.textContent = 'You can add dependants to your individual plan at any time.';
+      biz.style.display='none';
+    }
+  }
+
+  function populatePlans(type) {
+    const grid = document.getElementById('planGrid');
+    const plans = {
+      individual: [
+        {name:'Essential',price:'₦2,500',period:'/mo',features:['Virtual card','₦500K claim/mo','Wellbeing score','1% cashback'],popular:false},
+        {name:'Premium',price:'₦5,500',period:'/mo',features:['Physical + Virtual card','₦2M claim/mo','SEER prescriptions','5% wellness cashback','Dental & optical'],popular:true},
+        {name:'Elite',price:'₦12,000',period:'/mo',features:['Priority card','₦10M claim/mo','Dedicated care manager','10% cashback','International coverage'],popular:false},
+      ],
+      spouse: [
+        {name:'Family Essential',price:'₦7,500',period:'/mo',features:['2 cards (virtual)','₦1M claim/mo total','Family wellbeing score','2 dependants'],popular:false},
+        {name:'Family Premium',price:'₦15,000',period:'/mo',features:['4 cards (physical+virtual)','₦8M claim/mo','SEER family analytics','5 dependants','Dental & optical'],popular:true},
+      ],
+      guardian: [
+        {name:'Guardian Basic',price:'₦4,000',period:'/mo',features:['1 guardian + 2 kids','Paediatric templates','Growth tracking','₦1M claim/mo'],popular:false},
+        {name:'Guardian Plus',price:'₦8,500',period:'/mo',features:['1 guardian + up to 6 kids','School integrations','SEER child profiles','₦5M claim/mo'],popular:true},
+      ],
+      business: [
+        {name:'Team Starter',price:'₦3,000',period:'/employee/mo',features:['Up to 100 employees','HR portal','Monthly reconciliation','SEER analytics'],popular:false},
+        {name:'Team Scale',price:'₦4,500',period:'/employee/mo',features:['Up to 500 employees','Bulk CSV onboarding','Dependants add-on','Custom reporting'],popular:true},
+      ],
+      enterprise: [
+        {name:'Enterprise',price:'Custom',period:'',features:['Unlimited employees','White-label card','Stablecoin rails','Dedicated SEER API','99.99% SLA'],popular:true},
+      ],
+    };
+    const list = plans[type] || plans.individual;
+    grid.innerHTML = list.map((p,i) => `
+      <div class="plan-card ${i===0&&list.length>1?'':'selected'} ${p.popular?'':''}${i===1&&list.length>1?' selected':''}" onclick="selectPlan(this,'${p.name}')">
+        ${p.popular?'<div class="plan-popular">★ Most Popular</div>':''}
+        <div class="plan-name">${p.name}</div>
+        <div class="plan-price">${p.price}<span class="plan-period">${p.period}</span></div>
+        <ul class="plan-features">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul>
+      </div>`).join('');
+    selectedPlan = list.length > 1 ? list[1].name : list[0].name;
+    if (urlPlan) selectedPlan = urlPlan;
+  }
+
+  function selectPlan(el, name) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPlan = name;
+  }
+
+  function selectKYC(el, type) {
+    document.querySelectorAll('.kyc-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    const labels = {nin:'NIN Number',bvn:'BVN',passport:'Passport Number',drivers:"Licence Number"};
+    const hints = {nin:'Your NIN is 11 digits. Dial *346# on any network.',bvn:'Your 11-digit BVN from your bank.',passport:'Your international passport number.',drivers:'Your driver\'s licence number.'};
+    document.getElementById('kycIdLabel').textContent = (labels[type]||'ID Number') + ' *';
+    document.querySelector('.form-hint').textContent = hints[type]||'';
+  }
+
+  function addDependant() {
+    dependantCount++;
+    const div = document.createElement('div');
+    div.className = 'dependent-row';
+    div.id = `dep-${dependantCount}`;
+    div.innerHTML = `
+      <div class="form-group"><label class="form-label">Name *</label><input class="form-input" type="text" placeholder="Full name" /></div>
+      <div class="form-group"><label class="form-label">Date of Birth *</label><input class="form-input" type="date" /></div>
+      <button class="remove-btn" onclick="removeDependant('dep-${dependantCount}')">✕</button>
+    `;
+    document.getElementById('dependantList').appendChild(div);
+  }
+
+  function removeDependant(id) { document.getElementById(id)?.remove(); }
+
+  function toggleCard(btn, type) {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const preview = document.getElementById('cardPreview');
+    const delivery = document.getElementById('physicalDelivery');
+    if (type==='physical') {
+      preview.className = 'card-preview physical';
+      preview.querySelector('.card-type-label').textContent = 'MediCash Physical Card';
+      delivery.style.display = 'block';
+    } else {
+      preview.className = 'card-preview virtual';
+      preview.querySelector('.card-type-label').textContent = 'MediCash Virtual Card';
+      delivery.style.display = 'none';
+    }
+  }
+
+  function updateSpendLimit(el) {
+    const val = parseInt(el.value);
+    document.getElementById('spendLimitDisplay').textContent = '₦' + val.toLocaleString() + ' / day';
+  }
+
+  function selectFunding(el) {
+    document.querySelectorAll('.fund-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function nextStep() {
+    if (currentStep < 8) {
+      markStepDone(currentStep);
+      currentStep++;
+      updateUI();
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 1) {
+      currentStep--;
+      updateUI();
+    }
+  }
+
+  function markStepDone(n) {
+    const item = document.querySelector(`[data-step="${n}"]`);
+    if (item) { item.classList.remove('active'); item.classList.add('done'); }
+  }
+
+  function updateUI() {
+    // Panels
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`step${currentStep}`).classList.add('active');
+    // Sidebar
+    document.querySelectorAll('.step-item').forEach(i => i.classList.remove('active'));
+    const activeItem = document.querySelector(`[data-step="${currentStep}"]`);
+    if (activeItem) { activeItem.classList.remove('done'); activeItem.classList.add('active'); }
+    // Progress
+    document.getElementById('progressFill').style.width = `${(currentStep/8)*100}%`;
+    // Step-specific logic
+    if (currentStep === 6) {
+      const name = `${document.getElementById('firstName')?.value||'YOUR'} ${document.getElementById('lastName')?.value||'NAME'}`.toUpperCase();
+      document.getElementById('cardNameDisplay').textContent = name;
+      document.getElementById('bankAcctName').textContent = name + ' / MEDICASH';
+    }
+    if (currentStep === 8) {
+      const accNum = Math.floor(10000 + Math.random()*90000);
+      document.getElementById('summAcctNum').textContent = accNum;
+      const typeMap={individual:'Individual',spouse:'Spouse & Family',guardian:'Guardian & Kids',business:'Business',enterprise:'Enterprise'};
+      document.getElementById('summAcctType').textContent = typeMap[accountType]||'Individual';
+      document.getElementById('summPlan').textContent = selectedPlan || 'Premium';
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // Init plans
+  populatePlans('individual');
+</script>
+</body>
+</html>

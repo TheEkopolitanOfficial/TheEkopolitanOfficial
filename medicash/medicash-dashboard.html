@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCash — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--navy:#0B1426;--navy-mid:#132040;--navy-light:#1E3A5F;--teal:#00C9A7;--teal-dim:#00A688;--teal-glow:rgba(0,201,167,0.1);--gold:#F5A623;--purple:#7C3AED;--purple-glow:rgba(124,58,237,0.1);--green:#10B981;--red:#EF4444;--amber:#F59E0B;--text:#F8FAFC;--muted:#94A3B8;--border:rgba(255,255,255,0.08);--card:rgba(19,32,64,0.85);--radius:14px;--font:'Inter',sans-serif;--display:'Space Grotesk',sans-serif;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:var(--font);background:var(--navy);color:var(--text);min-height:100vh;display:flex;}
+    .bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 60% 40% at 80% 10%,rgba(0,201,167,0.06) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 10% 90%,rgba(124,58,237,0.06) 0%,transparent 60%);}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:240px;background:var(--card);border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;overflow-y:auto;}
+    .logo{display:flex;align-items:center;gap:10px;text-decoration:none;padding:8px 8px 24px;}
+    .logo-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--purple));display:flex;align-items:center;justify-content:center;font-weight:900;color:white;font-size:16px;font-family:var(--display);}
+    .logo-text{font-family:var(--display);font-size:17px;font-weight:700;}
+    .logo-text span{color:var(--teal);}
+    .nav-section{margin-bottom:6px;}
+    .nav-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:8px 12px;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.2s;text-decoration:none;margin-bottom:2px;}
+    .nav-item:hover{background:rgba(255,255,255,0.05);color:var(--text);}
+    .nav-item.active{background:var(--teal-glow);color:var(--teal);font-weight:600;}
+    .nav-item .icon{width:18px;text-align:center;font-size:16px;}
+    .nav-badge{margin-left:auto;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:700;}
+    .sidebar-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--border);}
+    .profile-mini{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:background 0.2s;}
+    .profile-mini:hover{background:rgba(255,255,255,0.05);}
+    .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--purple));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;}
+    .profile-info{flex:1;min-width:0;}
+    .profile-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .profile-tier{font-size:11px;color:var(--gold);}
+
+    /* ── MAIN ── */
+    .main{margin-left:240px;flex:1;padding:28px 32px;position:relative;z-index:1;min-height:100vh;}
+
+    /* ── TOP BAR ── */
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+    .topbar-left h1{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-0.5px;}
+    .topbar-left p{font-size:13px;color:var(--muted);margin-top:3px;}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .icon-btn{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;transition:all 0.2s;}
+    .icon-btn:hover{background:rgba(255,255,255,0.1);}
+    .notif-dot{position:relative;}
+    .notif-dot::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--navy);}
+
+    /* ── VIEW SWITCHER ── */
+    .view-tabs{display:flex;gap:8px;margin-bottom:24px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:4px;width:fit-content;}
+    .view-tab{padding:8px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;color:var(--muted);}
+    .view-tab.active{background:var(--card);color:var(--text);}
+
+    /* ── METRIC CARDS ── */
+    .metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .metric-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all 0.3s;}
+    .metric-card:hover{border-color:rgba(255,255,255,0.15);}
+    .metric-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;}
+    .metric-value{font-family:var(--display);font-size:26px;font-weight:800;margin-bottom:4px;}
+    .metric-sub{font-size:12px;color:var(--muted);}
+    .metric-delta{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:50px;margin-top:6px;}
+    .delta-up{background:rgba(16,185,129,0.12);color:var(--green);}
+    .delta-down{background:rgba(239,68,68,0.12);color:var(--red);}
+
+    /* ── GRID LAYOUT ── */
+    .dash-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;}
+    .dash-left{display:flex;flex-direction:column;gap:20px;}
+    .dash-right{display:flex;flex-direction:column;gap:20px;}
+
+    /* ── CARD DISPLAY ── */
+    .card-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+    .section-title{font-family:var(--display);font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+    .section-link{font-size:12px;color:var(--teal);cursor:pointer;font-weight:600;}
+    .health-card{width:100%;max-width:360px;height:200px;border-radius:18px;padding:24px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1E3A5F 0%,#0B1426 100%);border:1px solid rgba(0,201,167,0.2);}
+    .card-gloss{position:absolute;top:-30%;right:-10%;width:100%;height:100%;background:radial-gradient(ellipse,rgba(255,255,255,0.05) 0%,transparent 70%);pointer-events:none;}
+    .card-chip2{width:32px;height:23px;border-radius:4px;background:linear-gradient(135deg,#f5a623,#d4891a);margin-bottom:14px;}
+    .card-num{font-family:'Courier New',monospace;font-size:14px;letter-spacing:3px;color:rgba(255,255,255,0.6);margin-bottom:12px;}
+    .card-footer{display:flex;justify-content:space-between;align-items:flex-end;}
+    .card-holder{font-size:12px;font-weight:600;}
+    .card-balance{font-family:var(--display);font-size:22px;font-weight:800;color:var(--teal);}
+    .card-logo{font-family:var(--display);font-size:10px;font-weight:700;color:var(--teal);text-align:right;}
+    .card-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+    .card-action-btn{padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text);transition:all 0.2s;}
+    .card-action-btn:hover{border-color:var(--teal);color:var(--teal);}
+    .card-action-btn.danger:hover{border-color:var(--red);color:var(--red);}
+    .card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+    .card-stat{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+    .card-stat-val{font-family:var(--display);font-size:15px;font-weight:700;}
+    .card-stat-label{font-size:10px;color:var(--muted);margin-top:3px;}
+
+    /* ── CLAIMS FEED ── */
+    .claims-list{display:flex;flex-direction:column;gap:10px;}
+    .claim-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);transition:all 0.2s;cursor:pointer;}
+    .claim-row:hover{border-color:rgba(255,255,255,0.12);}
+    .claim-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .claim-info{flex:1;min-width:0;}
+    .claim-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .claim-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+    .claim-amount{font-family:var(--display);font-size:14px;font-weight:700;text-align:right;flex-shrink:0;}
+    .claim-status-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:50px;margin-top:3px;display:inline-block;}
+    .status-approved{background:rgba(16,185,129,0.12);color:var(--green);}
+    .status-pending{background:rgba(245,158,11,0.12);color:var(--amber);}
+    .status-processing{background:rgba(0,201,167,0.12);color:var(--teal);}
+    .status-rejected{background:rgba(239,68,68,0.12);color:var(--red);}
+
+    /* ── SEER PANEL ── */
+    .seer-panel{background:var(--card);border:1px solid rgba(124,58,237,0.2);border-radius:var(--radius);padding:22px;background:linear-gradient(135deg,rgba(124,58,237,0.07) 0%,var(--card) 100%);}
+    .seer-head{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .seer-icon-wrap{width:36px;height:36px;border-radius:10px;background:var(--purple-glow);border:1px solid rgba(124,58,237,0.3);display:flex;align-items:center;justify-content:center;font-size:18px;}
+    .seer-title{font-family:var(--display);font-size:15px;font-weight:700;}
+    .seer-subtitle{font-size:11px;color:var(--muted);}
+    .seer-score-ring{width:110px;height:110px;position:relative;margin:0 auto 18px;}
+    .seer-score-ring svg{transform:rotate(-90deg);}
+    .seer-score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+    .seer-score-val{font-family:var(--display);font-size:28px;font-weight:800;color:var(--teal);}
+    .seer-score-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+    .seer-metrics{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+    .seer-metric-row{display:flex;align-items:center;gap:8px;font-size:12px;}
+    .seer-metric-label{color:var(--muted);flex:1;}
+    .seer-metric-bar{width:80px;height:5px;border-radius:50px;background:rgba(255,255,255,0.06);}
+    .seer-metric-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--teal),var(--purple));}
+    .seer-metric-val{width:28px;font-weight:700;text-align:right;}
+    .seer-prescription{background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:10px;padding:14px;margin-top:4px;}
+    .seer-px-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#A78BFA;margin-bottom:6px;}
+    .seer-px-text{font-size:12px;color:var(--muted);line-height:1.55;}
+    .seer-signals{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
+    .seer-signal{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:12px;}
+    .seer-signal.healthy{background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.15);}
+    .seer-signal.warning{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);}
+    .seer-signal.anomaly{background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);}
+    .signal-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+    /* ── QUICK ACTIONS ── */
+    .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+    .qa-btn{padding:16px 10px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.03);cursor:pointer;text-align:center;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:8px;}
+    .qa-btn:hover{border-color:var(--teal);background:var(--teal-glow);}
+    .qa-icon{font-size:22px;}
+    .qa-label{font-size:12px;font-weight:600;color:var(--muted);}
+
+    /* ── WELLBEING CHART (bar) ── */
+    .chart-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+    .chart-bars{display:flex;align-items:flex-end;gap:8px;height:100px;margin-top:16px;}
+    .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+    .bar{border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--teal),rgba(0,201,167,0.3));min-height:4px;width:100%;transition:height 1s ease;}
+    .bar-label{font-size:9px;color:var(--muted);}
+    .bar-val{font-size:10px;font-weight:700;color:var(--text);}
+
+    /* ── FAMILY/MEMBER ROWS ── */
+    .member-list{display:flex;flex-direction:column;gap:10px;}
+    .member-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);}
+    .member-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+    .member-name{font-size:13px;font-weight:600;}
+    .member-sub{font-size:11px;color:var(--muted);}
+    .member-score{margin-left:auto;font-family:var(--display);font-size:16px;font-weight:700;color:var(--teal);}
+
+    /* ── REWARDS ── */
+    .rewards-card{background:linear-gradient(135deg,rgba(245,166,35,0.12),var(--card));border:1px solid rgba(245,166,35,0.2);border-radius:var(--radius);padding:22px;}
+    .rewards-balance{font-family:var(--display);font-size:32px;font-weight:800;color:var(--gold);margin:8px 0;}
+    .rewards-tier-row{display:flex;align-items:center;gap:10px;margin-top:12px;}
+    .tier-progress{flex:1;height:6px;border-radius:50px;background:rgba(255,255,255,0.06);}
+    .tier-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--gold),var(--amber));}
+    .tier-label{font-size:11px;color:var(--muted);}
+
+    /* ── STABLECOIN STRIP ── */
+    .stablecoin-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .sc-info{display:flex;align-items:center;gap:12px;}
+    .sc-icon{font-size:24px;}
+    .sc-balance{font-family:var(--display);font-size:18px;font-weight:800;}
+    .sc-label{font-size:11px;color:var(--muted);}
+    .sc-actions{display:flex;gap:8px;}
+    .sc-btn{padding:7px 14px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--text);transition:all 0.2s;}
+    .sc-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1200px){.metrics-row{grid-template-columns:repeat(2,1fr);}.dash-grid{grid-template-columns:1fr;}}
+    @media(max-width:900px){.sidebar{transform:translateX(-100%);}.main{margin-left:0;padding:20px;}.quick-actions{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:600px){.metrics-row{grid-template-columns:1fr;}}
+
+    /* ── MODAL ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+    .modal-overlay.open{opacity:1;pointer-events:all;}
+    .modal{background:var(--navy-mid);border:1px solid var(--border);border-radius:20px;padding:32px;width:min(480px,90vw);max-height:85vh;overflow-y:auto;}
+    .modal-title{font-family:var(--display);font-size:20px;font-weight:700;margin-bottom:16px;}
+    .modal-close{float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+    .form-label{font-size:13px;font-weight:600;color:var(--muted);}
+    .form-input,.form-select{width:100%;padding:13px 15px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none;font-family:var(--font);transition:border-color 0.2s;}
+    .form-input:focus,.form-select:focus{border-color:var(--teal);}
+    .form-select option{background:var(--navy-mid);}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:50px;font-weight:600;font-size:14px;cursor:pointer;border:none;transition:all 0.2s;font-family:var(--font);}
+    .btn-primary{background:var(--teal);color:var(--navy);}
+    .btn-primary:hover{background:var(--teal-dim);}
+    .btn-secondary{background:rgba(255,255,255,0.07);color:var(--text);border:1px solid var(--border);}
+  </style>
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <a href="medicash.html" class="logo">
+    <div class="logo-mark">M</div>
+    <span class="logo-text">Medi<span>Cash</span></span>
+  </a>
+  <div class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" onclick="showView('overview')"><span class="icon">🏠</span>Dashboard</a>
+    <a class="nav-item" onclick="showView('cards')"><span class="icon">💳</span>My Cards</a>
+    <a class="nav-item" onclick="showView('claims')"><span class="icon">🧾</span>Claims<span class="nav-badge" style="background:rgba(0,201,167,0.15);color:var(--teal)">3</span></a>
+    <a class="nav-item" onclick="showView('rewards')"><span class="icon">🏆</span>Rewards</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Finance</div>
+    <a class="nav-item" onclick="showView('wallet')"><span class="icon">👛</span>Wallet</a>
+    <a class="nav-item" onclick="showView('stablecoin')"><span class="icon">🪙</span>Stablecoins</a>
+    <a class="nav-item" onclick="showView('settlements')"><span class="icon">⚡</span>Settlements</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Health</div>
+    <a class="nav-item" onclick="showView('seer')"><span class="icon">👁️</span>SEER AI</a>
+    <a class="nav-item" onclick="showView('wellbeing')"><span class="icon">📊</span>Wellbeing</a>
+    <a class="nav-item" onclick="showView('family')"><span class="icon">👨‍👩‍👧‍👦</span>Family</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" href="medicash.html"><span class="icon">⚙️</span>Settings</a>
+    <a class="nav-item" href="medicash.html"><span class="icon">🚪</span>Sign Out</a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="profile-mini">
+      <div class="avatar">AO</div>
+      <div class="profile-info">
+        <div class="profile-name">Adewale Okonkwo</div>
+        <div class="profile-tier">⭐ Gold Member</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="viewTitle">Good morning, Adewale 👋</h1>
+      <p id="viewSub">Here's your health finance overview for today — SEER is monitoring all systems.</p>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn notif-dot" title="Notifications">🔔</div>
+      <div class="icon-btn" title="Help">❓</div>
+      <div class="view-tabs">
+        <div class="view-tab active" onclick="switchAccountView(this,'individual')">Individual</div>
+        <div class="view-tab" onclick="switchAccountView(this,'family')">Family</div>
+        <div class="view-tab" onclick="switchAccountView(this,'business')">Business</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRIC CARDS -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-label">Health Balance</div>
+      <div class="metric-value" style="color:var(--teal)">₦485,200</div>
+      <div class="metric-sub">Available to spend</div>
+      <span class="metric-delta delta-up">▲ ₦45,000 this month</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">SEER Wellbeing</div>
+      <div class="metric-value" style="color:#A78BFA">87 / 100</div>
+      <div class="metric-sub">Top 13th percentile</div>
+      <span class="metric-delta delta-up">▲ +4 pts this week</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Claims This Month</div>
+      <div class="metric-value">₦120,400</div>
+      <div class="metric-sub">4 claims · 3 approved</div>
+      <span class="metric-delta delta-down">▼ 1 pending review</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">MediPoints</div>
+      <div class="metric-value" style="color:var(--gold)">12,840</div>
+      <div class="metric-sub">≈ ₦6,420 cashback value</div>
+      <span class="metric-delta delta-up">▲ 1,200 this month</span>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-actions">
+    <div class="qa-btn" onclick="openModal('claim')"><div class="qa-icon">🧾</div><div class="qa-label">File Claim</div></div>
+    <div class="qa-btn" onclick="openModal('topup')"><div class="qa-icon">💰</div><div class="qa-label">Top Up</div></div>
+    <div class="qa-btn" onclick="openModal('transfer')"><div class="qa-icon">📤</div><div class="qa-label">Transfer</div></div>
+    <div class="qa-btn" onclick="openModal('card')"><div class="qa-icon">💳</div><div class="qa-label">New Card</div></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="dash-grid">
+    <div class="dash-left">
+      <!-- CARD -->
+      <div class="card-section">
+        <div class="section-title">My Health Card <span class="section-link" onclick="showView('cards')">Manage All →</span></div>
+        <div class="health-card">
+          <div class="card-gloss"></div>
+          <div class="card-chip2"></div>
+          <div class="card-num">4815 2342 •••• 9182</div>
+          <div class="card-footer">
+            <div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Balance</div>
+              <div class="card-balance">₦485,200</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px">Adewale Okonkwo</div>
+            </div>
+            <div>
+              <div class="card-logo">MediCash ✦<br><span style="font-size:8px;color:rgba(255,255,255,0.4)">MASTERCARD GOLD</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="card-action-btn">💳 Virtual Details</button>
+          <button class="card-action-btn">🔒 Freeze Card</button>
+          <button class="card-action-btn">📱 Add to Wallet</button>
+          <button class="card-action-btn danger">❌ Report Lost</button>
+        </div>
+        <div class="card-stats">
+          <div class="card-stat"><div class="card-stat-val" style="color:var(--teal)">₦100K</div><div class="card-stat-label">Daily Limit</div></div>
+          <div class="card-stat"><div class="card-stat-val" style="color:var(--gold)">₦24,500</div><div class="card-stat-label">Spent Today</div></div>
+          <div class="card-stat"><div class="card-stat-val">5%</div><div class="card-stat-label">Cashback Rate</div></div>
+        </div>
+      </div>
+
+      <!-- STABLECOIN ROW -->
+      <div class="stablecoin-row">
+        <div class="sc-info">
+          <div class="sc-icon">🪙</div>
+          <div>
+            <div class="sc-balance">125.50 USDC</div>
+            <div class="sc-label">≈ ₦188,250 · On Base network</div>
+          </div>
+        </div>
+        <div class="sc-actions">
+          <button class="sc-btn" onclick="openModal('offramp')">Off-Ramp ↓</button>
+          <button class="sc-btn" onclick="openModal('topup')">Top Up ↑</button>
+        </div>
+      </div>
+
+      <!-- CLAIMS FEED -->
+      <div class="card-section">
+        <div class="section-title">Recent Claims <span class="section-link" onclick="openModal('claim')">+ New Claim</span></div>
+        <div class="claims-list">
+          <div class="claim-row" onclick="openModal('claimDetail')">
+            <div class="claim-icon" style="background:rgba(16,185,129,0.12)">🏥</div>
+            <div class="claim-info">
+              <div class="claim-name">General Hospital Lagos — Consultation</div>
+              <div class="claim-meta">Mar 15, 2026 · Dr. Adeola Fashola</div>
+              <span class="claim-status-badge status-approved">✓ SEER Approved · 2.1s</span>
+            </div>
+            <div style="text-align:right">
+              <div class="claim-amount">₦48,500</div>
+              <div style="font-size:10px;color:var(--muted)">Settled</div>
+            </div>
+          </div>
+          <div class="claim-row">
+            <div class="claim-icon" style="background:rgba(245,158,11,0.12)">💊</div>
+            <div class="claim-info">
+              <div class="claim-name">Medplus Pharmacy — Prescription</div>
+              <div class="claim-meta">Mar 13, 2026 · Metformin + Lisinopril</div>
+              <span class="claim-status-badge status-pending">⏳ Under Review</span>
+            </div>
+            <div style="text-align:right">
+              <div class="claim-amount">₦12,800</div>
+              <div style="font-size:10px;color:var(--amber)">Pending</div>
+            </div>
+          </div>
+          <div class="claim-row">
+            <div class="claim-icon" style="background:rgba(0,201,167,0.12)">🔬</div>
+            <div class="claim-info">
+              <div class="claim-name">Clinix Labs — Blood Panel</div>
+              <div class="claim-meta">Mar 10, 2026 · CBC + Lipid profile</div>
+              <span class="claim-status-badge status-approved">✓ SEER Approved · 1.8s</span>
+            </div>
+            <div style="text-align:right">
+              <div class="claim-amount">₦34,200</div>
+              <div style="font-size:10px;color:var(--muted)">Settled</div>
+            </div>
+          </div>
+          <div class="claim-row">
+            <div class="claim-icon" style="background:rgba(239,68,68,0.12)">🦷</div>
+            <div class="claim-info">
+              <div class="claim-name">Smile 360 Dental — Cleaning</div>
+              <div class="claim-meta">Mar 8, 2026 · Routine scale & polish</div>
+              <span class="claim-status-badge status-processing">↻ Processing</span>
+            </div>
+            <div style="text-align:right">
+              <div class="claim-amount">₦24,900</div>
+              <div style="font-size:10px;color:var(--teal)">In progress</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WELLBEING CHART -->
+      <div class="chart-section">
+        <div class="section-title">Wellbeing Score Trend <span class="section-link">6 months</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Computed by SEER after every health event</div>
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+    </div>
+
+    <div class="dash-right">
+      <!-- SEER PANEL -->
+      <div class="seer-panel">
+        <div class="seer-head">
+          <div class="seer-icon-wrap">👁️</div>
+          <div><div class="seer-title">SEER AI</div><div class="seer-subtitle">Live intelligence · Updated 2m ago</div></div>
+        </div>
+        <div class="seer-score-ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#00C9A7"/><stop offset="100%" style="stop-color:#7C3AED"/></linearGradient></defs>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="url(#sg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="72" transform="rotate(-90 55 55)"/>
+          </svg>
+          <div class="seer-score-center">
+            <div class="seer-score-val">87</div>
+            <div class="seer-score-lbl">Wellbeing</div>
+          </div>
+        </div>
+        <div class="seer-metrics">
+          <div class="seer-metric-row"><span class="seer-metric-label">Preventive Care</span><div class="seer-metric-bar"><div class="seer-metric-fill" style="width:92%"></div></div><span class="seer-metric-val">92</span></div>
+          <div class="seer-metric-row"><span class="seer-metric-label">Claim Quality</span><div class="seer-metric-bar"><div class="seer-metric-fill" style="width:88%"></div></div><span class="seer-metric-val">88</span></div>
+          <div class="seer-metric-row"><span class="seer-metric-label">Spend Discipline</span><div class="seer-metric-bar"><div class="seer-metric-fill" style="width:79%"></div></div><span class="seer-metric-val">79</span></div>
+          <div class="seer-metric-row"><span class="seer-metric-label">Medication</span><div class="seer-metric-bar"><div class="seer-metric-fill" style="width:85%"></div></div><span class="seer-metric-val">85</span></div>
+          <div class="seer-metric-row"><span class="seer-metric-label">Wellness Activity</span><div class="seer-metric-bar"><div class="seer-metric-fill" style="width:90%"></div></div><span class="seer-metric-val">90</span></div>
+        </div>
+        <div class="seer-prescription">
+          <div class="seer-px-title">💊 SEER Prescription</div>
+          <div class="seer-px-text">Schedule your annual physical exam to boost preventive care by +6 points and unlock Gold tier — earning 5% cashback on all health spend.</div>
+        </div>
+        <div class="seer-signals">
+          <div class="seer-signal healthy"><div class="signal-dot" style="background:var(--green)"></div><span>All transactions normal</span></div>
+          <div class="seer-signal healthy"><div class="signal-dot" style="background:var(--green)"></div><span>No fraud signals (30 days)</span></div>
+          <div class="seer-signal warning"><div class="signal-dot" style="background:var(--amber)"></div><span>Pharmacy spend ↑ 34%</span></div>
+        </div>
+      </div>
+
+      <!-- REWARDS -->
+      <div class="rewards-card">
+        <div class="section-title" style="margin-bottom:4px">MediRewards <span class="section-link" onclick="showView('rewards')">Redeem →</span></div>
+        <div style="font-size:12px;color:var(--muted)">Gold Tier — 5% wellness cashback</div>
+        <div class="rewards-balance">12,840 pts</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">≈ ₦6,420 cashback value</div>
+        <div class="rewards-tier-row">
+          <span class="tier-label" style="font-size:10px">Gold</span>
+          <div class="tier-progress"><div class="tier-fill" style="width:56%"></div></div>
+          <span class="tier-label" style="font-size:10px">Platinum</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">7,160 pts to Platinum tier</div>
+      </div>
+
+      <!-- FAMILY MEMBERS -->
+      <div class="card-section">
+        <div class="section-title">Family Members <span class="section-link" onclick="showView('family')">Manage</span></div>
+        <div class="member-list">
+          <div class="member-row">
+            <div class="member-avatar" style="background:rgba(0,201,167,0.15)">👩</div>
+            <div><div class="member-name">Kemi Okonkwo</div><div class="member-sub">Spouse · Premium card</div></div>
+            <div class="member-score">84</div>
+          </div>
+          <div class="member-row">
+            <div class="member-avatar" style="background:rgba(245,166,35,0.15)">👦</div>
+            <div><div class="member-name">Tunde Okonkwo</div><div class="member-sub">Son · 9 years · Guardian card</div></div>
+            <div class="member-score">91</div>
+          </div>
+          <div class="member-row">
+            <div class="member-avatar" style="background:rgba(124,58,237,0.15)">👧</div>
+            <div><div class="member-name">Amara Okonkwo</div><div class="member-sub">Daughter · 6 years · Guardian card</div></div>
+            <div class="member-score">95</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- CLAIM MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent">
+    <!-- dynamic content -->
+  </div>
+</div>
+
+<script>
+  // Chart bars
+  const scores = [72,75,78,81,83,87];
+  const months = ['Oct','Nov','Dec','Jan','Feb','Mar'];
+  const chart = document.getElementById('chartBars');
+  const maxH = 90;
+  scores.forEach((s,i) => {
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    col.innerHTML = `<div class="bar-val">${s}</div><div class="bar" style="height:${(s/100)*maxH}px"></div><div class="bar-label">${months[i]}</div>`;
+    chart.appendChild(col);
+  });
+
+  function showView(view) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    event?.target?.closest('.nav-item')?.classList.add('active');
+    const titles = {
+      overview:'Good morning, Adewale 👋',cards:'My Cards',claims:'Claims Portal',
+      rewards:'MediRewards',wallet:'Wallet',stablecoin:'Stablecoin Account',
+      settlements:'Settlement History',seer:'SEER AI Intelligence',wellbeing:'Wellbeing Centre',family:'Family Members'
+    };
+    const subs = {
+      overview:"Here's your health finance overview — SEER is monitoring all systems.",
+      claims:'Submit, track and manage your health claims here.',
+      seer:'Real-time AI observability and prescriptive intelligence for your health.',
+      rewards:'Earn and redeem MediPoints for cashback and premium benefits.',
+      stablecoin:'Your USDC/USDT balance and on/off-ramp controls.',
+    };
+    document.getElementById('viewTitle').textContent = titles[view] || titles.overview;
+    document.getElementById('viewSub').textContent = subs[view] || "Here's your health finance overview.";
+  }
+
+  function switchAccountView(el, view) {
+    document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  const modals = {
+    claim: `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-title">🧾 File a Claim</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Claims are evaluated by SEER in real time. Most are approved within seconds.</p>
+      <div class="form-group"><label class="form-label">Provider / Hospital</label><input class="form-input" type="text" placeholder="e.g. General Hospital Lagos" /></div>
+      <div class="form-group"><label class="form-label">Claim Type</label>
+        <select class="form-select"><option>Consultation</option><option>Surgery</option><option>Pharmacy</option><option>Laboratory</option><option>Dental</option><option>Optical</option><option>Physiotherapy</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Date of Service</label><input class="form-input" type="date" /></div>
+      <div class="form-group"><label class="form-label">Amount (₦)</label><input class="form-input" type="number" placeholder="e.g. 48500" /></div>
+      <div class="form-group"><label class="form-label">Upload Receipt / Invoice</label>
+        <div style="border:2px dashed rgba(255,255,255,0.1);border-radius:10px;padding:24px;text-align:center;cursor:pointer;font-size:13px;color:var(--muted)">📄 Click to upload or drag & drop</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="simulateSEER()">Submit to SEER →</button>
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      </div>`,
+    topup: `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-title">💰 Top Up Account</div>
+      <div class="form-group"><label class="form-label">Amount (₦)</label><input class="form-input" type="number" placeholder="e.g. 50000" /></div>
+      <div class="form-group"><label class="form-label">Source</label>
+        <select class="form-select"><option>Bank Transfer (Wema MC-0123456789)</option><option>Debit Card</option><option>Mobile Money</option><option>USDC Wallet</option></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px">Fund Now →</button>`,
+    transfer: `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-title">📤 Transfer Funds</div>
+      <div class="form-group"><label class="form-label">To</label>
+        <select class="form-select"><option>Kemi Okonkwo (Spouse)</option><option>Tunde Okonkwo (Son)</option><option>Amara Okonkwo (Daughter)</option><option>External — Enter details</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Amount (₦)</label><input class="form-input" type="number" placeholder="e.g. 20000" /></div>
+      <div class="form-group"><label class="form-label">Note</label><input class="form-input" type="text" placeholder="e.g. Prescription top-up" /></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px">Transfer →</button>`,
+    offramp: `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-title">🪙 Off-Ramp to Naira</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Convert your USDC to NGN and settle to your MediCash wallet instantly.</p>
+      <div class="form-group"><label class="form-label">Amount (USDC)</label><input class="form-input" type="number" placeholder="e.g. 50" /></div>
+      <div style="padding:12px;background:rgba(0,201,167,0.07);border-radius:8px;margin-bottom:16px;font-size:13px;color:var(--muted)">Rate: 1 USDC = ₦1,500 · Fee: 0.5%</div>
+      <div class="form-group"><label class="form-label">Destination</label>
+        <select class="form-select"><option>MediCash Wallet (₦)</option><option>Bank Account</option></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center">Convert & Settle →</button>`,
+  };
+
+  function openModal(type) {
+    document.getElementById('modalContent').innerHTML = modals[type] || modals.claim;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+  function simulateSEER() {
+    document.getElementById('modalContent').innerHTML = `
+      <div style="text-align:center;padding:20px">
+        <div style="font-size:48px;margin-bottom:16px">👁️</div>
+        <div style="font-family:var(--display);font-size:20px;font-weight:700;color:#A78BFA;margin-bottom:8px">SEER Evaluating...</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:24px">Running 12 quality checks: factuality, PII safety, billing accuracy...</div>
+        <div id="seerProgress" style="height:4px;background:rgba(255,255,255,0.06);border-radius:50px;overflow:hidden">
+          <div id="seerBar" style="height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--purple));transition:width 2s ease;border-radius:50px"></div>
+        </div>
+      </div>`;
+    setTimeout(() => { document.getElementById('seerBar').style.width = '100%'; }, 100);
+    setTimeout(() => {
+      document.getElementById('modalContent').innerHTML = `
+        <div style="text-align:center;padding:20px">
+          <div style="font-size:48px;margin-bottom:16px">✅</div>
+          <div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--teal);margin-bottom:8px">SEER Approved!</div>
+          <div style="font-size:14px;color:var(--muted);margin-bottom:20px">Claim passed all 12 quality checks in 2.3s. Settlement initiated.</div>
+          <div style="background:rgba(0,201,167,0.07);border:1px solid rgba(0,201,167,0.2);border-radius:12px;padding:16px;text-align:left;margin-bottom:20px">
+            <div style="font-size:12px;color:var(--teal);font-weight:700;margin-bottom:10px">Claim Summary</div>
+            <div style="font-size:13px;color:var(--muted)">Quality Score: <strong style="color:var(--text)">94/100</strong></div>
+            <div style="font-size:13px;color:var(--muted)">Checks Passed: <strong style="color:var(--green)">12 / 12</strong></div>
+            <div style="font-size:13px;color:var(--muted)">Settlement: <strong style="color:var(--teal)">Initiated · 1–2hrs</strong></div>
+          </div>
+          <button class="btn btn-primary" onclick="closeModal()" style="width:100%;justify-content:center">Done</button>
+        </div>`;
+    }, 2300);
+  }
+</script>
+</body>
+</html>
