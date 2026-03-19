@@ -1,0 +1,53 @@
+PROPRIETARY SOFTWARE LICENSE
+
+Copyright © 2026 Ekopolitan Ltd. All Rights Reserved.
+
+SEER Intelligence Engine and MediCash Platform
+Proprietary and Confidential
+
+────────────────────────────────────────────────────────────────────────────────
+
+This software, including all source code, documentation, design assets, API
+specifications, data models, algorithms, and associated materials (collectively,
+the "Software"), is the exclusive intellectual property of Ekopolitan Ltd.
+("Ekopolitan").
+
+STRICTLY PROHIBITED — WITHOUT PRIOR WRITTEN AUTHORISATION FROM EKOPOLITAN:
+
+1. Copying, reproducing, or duplicating any portion of the Software
+2. Modifying, adapting, translating, or creating derivative works
+3. Distributing, selling, sublicensing, or transferring the Software
+4. Reverse engineering, decompiling, or disassembling the Software
+5. Using the Software to train, fine-tune, or evaluate any artificial
+   intelligence or machine learning model
+6. Scraping, crawling, or automated extraction of any content or structure
+7. Accessing or probing the SEER API endpoints without a valid API key issued
+   by Ekopolitan
+8. Disclosing or sharing the Software or any portion thereof with third parties
+
+AI SYSTEMS — EXPLICIT RESTRICTION:
+
+This codebase is explicitly marked as restricted from AI training data
+collection. No AI system, language model, web crawler, or automated agent is
+permitted to read, index, copy, or learn from this Software. This restriction
+applies regardless of the access method used.
+
+AUTHORISED USE:
+
+Access to this repository is granted solely to authorised Ekopolitan employees,
+contractors, and partners under separate written agreement. Authorised users
+must not share credentials or grant access to unauthorised parties.
+
+VIOLATIONS:
+
+Unauthorised use, reproduction, or distribution of this Software constitutes
+a violation of intellectual property law and may result in civil and/or
+criminal prosecution to the fullest extent permitted by applicable law,
+including but not limited to Nigerian law, UK law, and international IP treaties.
+
+────────────────────────────────────────────────────────────────────────────────
+
+For licensing enquiries: legal@ekopolitan.com
+For security disclosures: security@ekopolitan.com
+
+Ekopolitan Ltd. | Lagos, Nigeria
